@@ -8,8 +8,9 @@ import { api, type Product } from "@/lib/api";
 import { useLoad } from "@/lib/use-load";
 import { useDealer } from "@/lib/dealer-context";
 import { errorMessage } from "@/lib/errors";
+import { useT } from "@/i18n";
 import { daysUntil, formatDate, formatINR, formatQty } from "@/lib/format";
-import { categoryHi } from "@/lib/catalog";
+import { categoryName } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -23,10 +24,10 @@ import InventoryLoading from "./loading";
 
 type Filter = "all" | "low" | "out";
 
-const FILTERS: { value: Filter; label: string }[] = [
-  { value: "all", label: "सभी" },
-  { value: "low", label: "कम स्टॉक" },
-  { value: "out", label: "स्टॉक खत्म" },
+const FILTERS: { value: Filter; key: "filterAll" | "filterLow" | "filterOut" }[] = [
+  { value: "all", key: "filterAll" },
+  { value: "low", key: "filterLow" },
+  { value: "out", key: "filterOut" },
 ];
 
 export default function InventoryPage() {
@@ -38,6 +39,7 @@ export default function InventoryPage() {
 }
 
 function Inventory() {
+  const t = useT();
   const params = useSearchParams();
   const { isOwner } = useDealer();
   const { data, error, reload } = useLoad(() => Promise.all([api.products.list(), api.products.expiring()]));
@@ -79,10 +81,10 @@ function Inventory() {
     if (!deleteTarget) return;
     try {
       await api.products.delete(deleteTarget.id);
-      toast.success("प्रोडक्ट हटा दिया गया");
+      toast.success(t.inventory.deleted);
       await reload();
     } catch (e) {
-      toast.error(errorMessage(e, "हटाने में दिक्कत आई"));
+      toast.error(errorMessage(e, t.inventory.deleteFailed));
     }
     setDeleteTarget(null);
   }
@@ -90,15 +92,15 @@ function Inventory() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="स्टॉक / Inventory"
-        subtitle={`${products.length} प्रोडक्ट · स्टॉक की लागत ${formatINR(stockValue)}`}
-        action={products.length > 0 && <Button onClick={openNew}><Plus className="h-4 w-4" /> प्रोडक्ट जोड़ें</Button>}
+        title={t.inventory.title}
+        subtitle={t.inventory.subtitle(products.length, formatINR(stockValue))}
+        action={products.length > 0 && <Button onClick={openNew}><Plus className="h-4 w-4" /> {t.inventory.add}</Button>}
       />
 
       {expiring.length > 0 && (
         <section aria-labelledby="exp-title" className="rounded-xl border border-warning/40 bg-warning-soft p-4">
           <h2 id="exp-title" className="flex items-center gap-2 text-sm font-semibold text-warning-soft-foreground">
-            <CalendarClock className="h-4 w-4" aria-hidden /> 30 दिनों में एक्सपायर होने वाला स्टॉक
+            <CalendarClock className="h-4 w-4" aria-hidden /> {t.inventory.expiringTitle}
           </h2>
           <ul className="mt-3 flex flex-wrap gap-2">
             {expiring.map((b) => {
@@ -109,7 +111,7 @@ function Inventory() {
                   {b.batchNo && <span className="text-muted-foreground"> #{b.batchNo}</span>}
                   <span className="text-muted-foreground"> · {formatQty(b.quantity)} {b.unit} · </span>
                   <span className={cn("font-medium", d <= 7 ? "text-destructive" : "text-warning")}>
-                    {d <= 0 ? "आज" : `${d} दिन`} ({formatDate(b.expiryDate)})
+                    {d <= 0 ? t.inventory.today : t.inventory.days(d)} ({formatDate(b.expiryDate)})
                   </span>
                 </li>
               );
@@ -124,14 +126,14 @@ function Inventory() {
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
             <input
               type="search"
-              aria-label="प्रोडक्ट खोजें"
-              placeholder="नाम या HSN से खोजें..."
+              aria-label={t.inventory.searchLabel}
+              placeholder={t.inventory.searchPlaceholder}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="h-10 w-full rounded-lg border border-input bg-card pl-9 pr-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
             />
           </div>
-          <div role="group" aria-label="स्टॉक फ़िल्टर" className="flex gap-1 rounded-lg bg-muted p-1">
+          <div role="group" aria-label={t.inventory.filterLabel} className="flex gap-1 rounded-lg bg-muted p-1">
             {FILTERS.map((f) => (
               <button
                 key={f.value}
@@ -143,7 +145,7 @@ function Inventory() {
                   filter === f.value ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
                 )}
               >
-                {f.label}
+                {t.inventory[f.key]}
                 {f.value === "low" && lowCount > 0 && <span className="ml-1 tabular text-warning">({lowCount})</span>}
               </button>
             ))}
@@ -155,14 +157,14 @@ function Inventory() {
         <div className="rounded-xl border bg-card shadow-sm">
           <EmptyState
             icon={Package}
-            title="अभी कोई प्रोडक्ट नहीं"
-            hint="खाद, बीज या दवाई जोड़ें, फिर उसका स्टॉक भरें"
-            action={<Button size="sm" onClick={openNew}><Plus className="h-4 w-4" /> पहला प्रोडक्ट जोड़ें</Button>}
+            title={t.inventory.empty}
+            hint={t.inventory.emptyHint}
+            action={<Button size="sm" onClick={openNew}><Plus className="h-4 w-4" /> {t.inventory.addFirst}</Button>}
           />
         </div>
       ) : filtered.length === 0 ? (
         <div className="rounded-xl border bg-card shadow-sm">
-          <EmptyState icon={Search} title="कोई प्रोडक्ट नहीं मिला" hint="खोज या फ़िल्टर बदलें" />
+          <EmptyState icon={Search} title={t.inventory.noMatch} hint={t.inventory.noMatchHint} />
         </div>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -190,8 +192,8 @@ function Inventory() {
         open={!!deleteTarget}
         onOpenChange={(open) => !open && setDeleteTarget(null)}
         onConfirm={handleDelete}
-        title={`"${deleteTarget?.name}" को हटाएं?`}
-        description="जिस प्रोडक्ट का कोई बिल बना है उसे हटाया नहीं जा सकता। उसके सारे स्टॉक बैच भी हट जाएंगे।"
+        title={t.inventory.deleteTitle(deleteTarget?.name ?? "")}
+        description={t.inventory.deleteDesc}
       />
     </div>
   );
@@ -200,6 +202,7 @@ function Inventory() {
 function ProductCard({
   product: p, isOwner, onEdit, onAddStock, onDelete,
 }: { product: Product; isOwner: boolean; onEdit: () => void; onAddStock: () => void; onDelete: () => void }) {
+  const t = useT();
   const batches = [...p.stockBatches]
     .filter((b) => b.quantity > 0)
     .sort((a, b) => (a.expiryDate ?? "9999").localeCompare(b.expiryDate ?? "9999"));
@@ -211,26 +214,26 @@ function ProductCard({
         <div className="min-w-0">
           <h3 className="truncate font-semibold text-foreground" title={p.name}>{p.name}</h3>
           <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-            <Badge tone="muted">{categoryHi(p.category)}</Badge>
+            <Badge tone="muted">{categoryName(p.category)}</Badge>
             {p.hsnCode && <span>HSN {p.hsnCode}</span>}
             <span>GST {formatQty(p.gstRate)}%</span>
           </div>
         </div>
         <div className="flex shrink-0 gap-0.5">
           <Tooltip>
-            <TooltipTrigger aria-label={`${p.name} संपादित करें`} onClick={onEdit}
+            <TooltipTrigger aria-label={t.inventory.editAria(p.name)} onClick={onEdit}
               className="rounded-lg p-2 text-muted-foreground hover:bg-accent hover:text-foreground">
               <Pencil className="h-4 w-4" />
             </TooltipTrigger>
-            <TooltipContent>संपादित करें</TooltipContent>
+            <TooltipContent>{t.common.edit}</TooltipContent>
           </Tooltip>
           {isOwner && (
             <Tooltip>
-              <TooltipTrigger aria-label={`${p.name} हटाएं`} onClick={onDelete}
+              <TooltipTrigger aria-label={t.inventory.deleteAria(p.name)} onClick={onDelete}
                 className="rounded-lg p-2 text-muted-foreground hover:bg-destructive-soft hover:text-destructive">
                 <Trash2 className="h-4 w-4" />
               </TooltipTrigger>
-              <TooltipContent>हटाएं</TooltipContent>
+              <TooltipContent>{t.common.delete}</TooltipContent>
             </Tooltip>
           )}
         </div>
@@ -238,20 +241,20 @@ function ProductCard({
 
       <div className="mt-4 flex items-end justify-between gap-2">
         <div>
-          <p className="text-sm text-muted-foreground">कुल स्टॉक</p>
+          <p className="text-sm text-muted-foreground">{t.inventory.totalStock}</p>
           <p className={cn("tabular text-2xl font-bold", out ? "text-destructive" : p.lowStock ? "text-warning" : "text-foreground")}>
             <span>{formatQty(p.totalQuantity)} {p.unit}</span>
           </p>
         </div>
         {out ? (
-          <Badge tone="danger">स्टॉक खत्म</Badge>
+          <Badge tone="danger">{t.inventory.outOfStock}</Badge>
         ) : p.lowStock ? (
-          <Badge tone="warning"><AlertTriangle className="mr-1 h-3 w-3" aria-hidden />कम स्टॉक</Badge>
+          <Badge tone="warning"><AlertTriangle className="mr-1 h-3 w-3" aria-hidden />{t.inventory.lowStock}</Badge>
         ) : null}
       </div>
 
       {batches.length > 0 && (
-        <ul className="mt-3 space-y-1.5 border-t pt-3 text-sm" aria-label="बैच">
+        <ul className="mt-3 space-y-1.5 border-t pt-3 text-sm" aria-label={t.inventory.batches}>
           {batches.slice(0, 3).map((b) => (
             <li key={b.id} className="flex items-center justify-between gap-2">
               <span className="min-w-0 truncate text-muted-foreground">
@@ -261,12 +264,12 @@ function ProductCard({
               <span className="tabular shrink-0 font-medium">{formatINR(b.sellingPrice)}/{p.unit}</span>
             </li>
           ))}
-          {batches.length > 3 && <li className="text-xs text-muted-foreground">+{batches.length - 3} और बैच</li>}
+          {batches.length > 3 && <li className="text-xs text-muted-foreground">{t.inventory.moreBatches(batches.length - 3)}</li>}
         </ul>
       )}
 
       <Button variant="outline" className="mt-4 w-full" onClick={onAddStock}>
-        <PackagePlus className="h-4 w-4" /> स्टॉक जोड़ें
+        <PackagePlus className="h-4 w-4" /> {t.inventory.addStock}
       </Button>
     </li>
   );

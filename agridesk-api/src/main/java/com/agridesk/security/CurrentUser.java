@@ -24,4 +24,8 @@ public final class CurrentUser {
     public static String userId() {
         return get().userId();
     }
+
+    public static boolean isOwner() {
+        return "owner".equals(get().role());
+    }
 }

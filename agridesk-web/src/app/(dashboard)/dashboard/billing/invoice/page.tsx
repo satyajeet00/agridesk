@@ -7,12 +7,14 @@ import { api } from "@/lib/api";
 import { useLoad } from "@/lib/use-load";
 import { useDealer } from "@/lib/dealer-context";
 import { formatDateTime, formatINR, formatQty, rupeesInWords, stateFromGstin } from "@/lib/format";
+import { useT } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/states";
 
 /** Printable invoice. Uses the browser's print-to-PDF so Hindi names and ₹ render correctly. */
 function Invoice() {
+  const t = useT();
   const id = useSearchParams().get("id") ?? "";
   const { dealer, shopName } = useDealer();
   const { data: bill, error, reload } = useLoad(() => api.bills.get(id), [id]);
@@ -30,12 +32,12 @@ function Invoice() {
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <div className="flex justify-end gap-2 print:hidden">
-        <Button onClick={() => window.print()}><Printer className="h-4 w-4" /> प्रिंट / PDF सेव करें</Button>
+        <Button onClick={() => window.print()}><Printer className="h-4 w-4" /> {t.invoice.print}</Button>
       </div>
 
       <article className="relative overflow-hidden rounded-xl border bg-card p-6 text-sm shadow-sm sm:p-8 print:rounded-none print:border-0 print:p-0">
         {bill.status === "cancelled" && (
-          <p aria-label="रद्द" className="pointer-events-none absolute inset-0 flex items-center justify-center text-7xl font-black tracking-widest text-destructive/15 [transform:rotate(-20deg)]">
+          <p aria-label={t.invoice.cancelled} className="pointer-events-none absolute inset-0 flex items-center justify-center text-7xl font-black tracking-widest text-destructive/15 [transform:rotate(-20deg)]">
             CANCELLED
           </p>
         )}
@@ -43,20 +45,20 @@ function Invoice() {
           <div className="min-w-0">
             <h1 className="text-xl font-bold">{shopName}</h1>
             {dealer?.address && <p className="whitespace-pre-line text-muted-foreground">{dealer.address}</p>}
-            <p className="text-muted-foreground">फ़ोन: {dealer?.phone}</p>
+            <p className="text-muted-foreground">{t.invoice.phone}: {dealer?.phone}</p>
             {dealer?.gstin && <p className="font-medium">GSTIN: {dealer.gstin}</p>}
-            {stateFromGstin(dealer?.gstin) && <p className="text-muted-foreground">राज्य / State: {stateFromGstin(dealer?.gstin)}</p>}
+            {stateFromGstin(dealer?.gstin) && <p className="text-muted-foreground">{t.invoice.state}: {stateFromGstin(dealer?.gstin)}</p>}
           </div>
           <div className="sm:text-right">
             <p className="text-base font-bold uppercase tracking-wide">{taxInvoice ? "Tax Invoice" : "Bill / Invoice"}</p>
-            <p>बिल नं.: <span className="font-mono font-semibold">{bill.billNo}</span></p>
+            <p>{t.invoice.billNo}: <span className="font-mono font-semibold">{bill.billNo}</span></p>
             <p className="text-muted-foreground">{formatDateTime(bill.createdAt)}</p>
             {taxInvoice && stateFromGstin(dealer?.gstin) && <p className="text-xs text-muted-foreground">Place of supply: {stateFromGstin(dealer?.gstin)}</p>}
           </div>
         </header>
 
         <section className="border-b py-4">
-          <p className="text-xs uppercase tracking-wide text-muted-foreground">ग्राहक / Bill to</p>
+          <p className="text-xs uppercase tracking-wide text-muted-foreground">{t.invoice.billTo}</p>
           <p className="font-semibold">{bill.farmerName}</p>
           <p className="text-muted-foreground">{bill.farmerPhone}{bill.farmerVillage ? ` · ${bill.farmerVillage}` : ""}</p>
         </section>
@@ -66,13 +68,13 @@ function Invoice() {
             <thead>
               <tr className="border-b text-left text-xs uppercase tracking-wide text-muted-foreground">
                 <th className="py-2 pr-2">#</th>
-                <th className="py-2 pr-2">आइटम</th>
+                <th className="py-2 pr-2">{t.invoice.item}</th>
                 {hasGst && <th className="hidden py-2 pr-2 sm:table-cell">HSN</th>}
-                <th className="hidden py-2 pr-2 text-right sm:table-cell">मात्रा</th>
-                <th className="hidden py-2 pr-2 text-right sm:table-cell">दर</th>
-                <th className={`py-2 pr-2 text-right ${hasGst ? "hidden sm:table-cell" : ""}`}>{hasGst ? "Taxable" : "राशि"}</th>
+                <th className="hidden py-2 pr-2 text-right sm:table-cell">{t.invoice.qty}</th>
+                <th className="hidden py-2 pr-2 text-right sm:table-cell">{t.invoice.rate}</th>
+                <th className={`py-2 pr-2 text-right ${hasGst ? "hidden sm:table-cell" : ""}`}>{hasGst ? "Taxable" : t.invoice.amount}</th>
                 {hasGst && <th className="hidden py-2 pr-2 text-right sm:table-cell">GST</th>}
-                {hasGst && <th className="py-2 text-right">कुल</th>}
+                {hasGst && <th className="py-2 text-right">{t.invoice.total}</th>}
               </tr>
             </thead>
             <tbody>
@@ -81,7 +83,7 @@ function Invoice() {
                   <td className="py-2 pr-2 text-muted-foreground">{n + 1}</td>
                   <td className="py-2 pr-2">
                     {i.productName}
-                    {i.batchNo && <span className="block text-xs text-muted-foreground">बैच {i.batchNo}</span>}
+                    {i.batchNo && <span className="block text-xs text-muted-foreground">{t.invoice.batch(i.batchNo)}</span>}
                     <span className="tabular block text-xs text-muted-foreground sm:hidden">
                       {formatQty(i.quantity)} {i.unit} × {formatINR(i.unitPrice)}
                       {hasGst && ` · GST ${i.gstRate}% ${formatINR(i.gstAmount)}`}
@@ -102,22 +104,22 @@ function Invoice() {
 
         <div className="mt-4 flex justify-end">
           <dl className="w-full max-w-xs space-y-1.5">
-            <div className="flex justify-between"><dt className="text-muted-foreground">सबटोटल</dt><dd className="tabular">{formatINR(bill.subtotal)}</dd></div>
+            <div className="flex justify-between"><dt className="text-muted-foreground">{t.invoice.subtotal}</dt><dd className="tabular">{formatINR(bill.subtotal)}</dd></div>
             {hasGst && <div className="flex justify-between"><dt className="text-muted-foreground">CGST</dt><dd className="tabular">{formatINR(bill.cgstAmount)}</dd></div>}
             {hasGst && <div className="flex justify-between"><dt className="text-muted-foreground">SGST</dt><dd className="tabular">{formatINR(bill.sgstAmount)}</dd></div>}
-            <div className="flex justify-between border-t pt-1.5 text-base font-bold"><dt>कुल / Total</dt><dd className="tabular">{formatINR(bill.totalAmount)}</dd></div>
-            <div className="flex justify-between"><dt className="text-muted-foreground">भुगतान ({bill.method === "upi" ? "UPI" : bill.method === "credit" ? "उधारी" : "नकद"})</dt><dd className="tabular">{formatINR(bill.paidAmount)}</dd></div>
-            {bill.creditAmount > 0 && <div className="flex justify-between font-semibold text-destructive"><dt>बाकी / Balance due</dt><dd className="tabular">{formatINR(bill.creditAmount)}</dd></div>}
+            <div className="flex justify-between border-t pt-1.5 text-base font-bold"><dt>{t.invoice.grandTotal}</dt><dd className="tabular">{formatINR(bill.totalAmount)}</dd></div>
+            <div className="flex justify-between"><dt className="text-muted-foreground">{t.invoice.paid(bill.method === "upi" ? "UPI" : bill.method === "credit" ? t.invoice.methodCredit : t.invoice.methodCash)}</dt><dd className="tabular">{formatINR(bill.paidAmount)}</dd></div>
+            {bill.creditAmount > 0 && <div className="flex justify-between font-semibold text-destructive"><dt>{t.invoice.balanceDue}</dt><dd className="tabular">{formatINR(bill.creditAmount)}</dd></div>}
           </dl>
         </div>
         <p className="mt-3 border-t pt-3 text-xs">
-          <span className="text-muted-foreground">राशि शब्दों में / Amount in words: </span>
+          <span className="text-muted-foreground">{t.invoice.inWords} </span>
           <span className="font-medium">{rupeesInWords(bill.totalAmount)}</span>
         </p>
 
         <footer className="mt-8 flex items-end justify-between border-t pt-4 text-xs text-muted-foreground">
-          <p>धन्यवाद! · AgriDesk से बनाया गया</p>
-          <p className="text-right">हस्ताक्षर / Signature<br /><span className="mt-6 inline-block w-40 border-t" /></p>
+          <p>{t.invoice.thanks}</p>
+          <p className="text-right">{t.invoice.signature}<br /><span className="mt-6 inline-block w-40 border-t" /></p>
         </footer>
       </article>
     </div>

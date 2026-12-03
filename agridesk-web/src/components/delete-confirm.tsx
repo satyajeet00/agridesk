@@ -4,6 +4,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { useT } from "@/i18n";
 
 interface DeleteConfirmProps {
   open: boolean;
@@ -16,21 +17,20 @@ interface DeleteConfirmProps {
 
 export function DeleteConfirm({
   open, onOpenChange, onConfirm,
-  title = "क्या आप निश्चित हैं?",
-  description = "यह कार्य वापस नहीं होगा।",
-  confirmLabel = "हटाएं",
+  title, description, confirmLabel,
 }: DeleteConfirmProps) {
+  const t = useT();
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{title}</AlertDialogTitle>
-          <AlertDialogDescription>{description}</AlertDialogDescription>
+          <AlertDialogTitle>{title ?? t.confirm.title}</AlertDialogTitle>
+          <AlertDialogDescription>{description ?? t.confirm.description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>वापस जाएं</AlertDialogCancel>
+          <AlertDialogCancel>{t.common.goBack}</AlertDialogCancel>
           <AlertDialogAction onClick={onConfirm} className="bg-destructive text-white hover:bg-destructive/90">
-            {confirmLabel}
+            {confirmLabel ?? t.common.delete}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

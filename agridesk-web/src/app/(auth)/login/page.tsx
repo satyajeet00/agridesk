@@ -11,9 +11,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FieldError } from "@/components/field-error";
 import { AuthShell, PasswordInput } from "@/components/auth/auth-shell";
+import { hasStoredLang, isLang, setLang, useT } from "@/i18n";
 
 export default function LoginPage() {
   const router = useRouter();
+  const all = useT();
+  const t = all.auth;
   const [loading, setLoading] = useState(false);
   const [formError, setFormError] = useState("");
 
@@ -22,53 +25,48 @@ export default function LoginPage() {
     const fd = new FormData(e.currentTarget);
     const email = String(fd.get("email") ?? "").trim();
     const password = String(fd.get("password") ?? "");
-    if (!email || !password) { setFormError("ईमेल और पासवर्ड दोनों डालें"); return; }
+    if (!email || !password) { setFormError(t.needBoth); return; }
     setFormError("");
     setLoading(true);
     try {
-      saveSession(await api.auth.login({ email, password }));
+      const session = await api.auth.login({ email, password });
+      saveSession(session);
+      // First login on this device: use the shop's language until someone switches.
+      if (!hasStoredLang() && isLang(session.language)) setLang(session.language);
       router.replace("/dashboard");
     } catch (err) {
       const code = errorCode(err);
-      const msg = code === "invalid_credentials" || code === "unauthorized"
-        ? "ईमेल या पासवर्ड गलत है"
-        : errorMessage(err);
-      setFormError(msg);
+      setFormError(code === "invalid_credentials" || code === "unauthorized" ? all.errors.invalid_credentials : errorMessage(err));
       setLoading(false);
     }
   }
 
   return (
-    <AuthShell
-      headline={<>अपनी दुकान का पूरा<br />हिसाब-किताब यहाँ रखें</>}
-      points={["उधारी खाता, हर किसान का", "GST बिल, प्रिंट या WhatsApp", "स्टॉक और एक्सपायरी अलर्ट"]}
-    >
-      <h1 className="text-2xl font-bold text-foreground">वापस स्वागत है</h1>
-      <p className="mt-1 text-sm text-muted-foreground">अपने अकाउंट में लॉग इन करें</p>
+    <AuthShell headline={<>{t.loginHeadline1}<br />{t.loginHeadline2}</>} points={t.loginPoints}>
+      <h1 className="text-2xl font-bold text-foreground">{t.welcomeBack}</h1>
+      <p className="mt-1 text-sm text-muted-foreground">{t.loginSub}</p>
 
       <form onSubmit={handleSubmit} className="mt-8 space-y-5" noValidate>
         <div className="space-y-2">
-          <Label htmlFor="email">ईमेल / Email</Label>
+          <Label htmlFor="email">{t.email}</Label>
           <Input id="email" name="email" type="email" autoComplete="email" inputMode="email" placeholder="you@example.com"
             aria-describedby="login-err" autoFocus />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="password">पासवर्ड / Password</Label>
-          <PasswordInput id="password" name="password" autoComplete="current-password" placeholder="अपना पासवर्ड डालें"
+          <Label htmlFor="password">{t.password}</Label>
+          <PasswordInput id="password" name="password" autoComplete="current-password" placeholder={t.passwordPlaceholder}
             aria-describedby="login-err" />
         </div>
         <FieldError id="login-err" message={formError} />
         <Button type="submit" size="lg" className="w-full" disabled={loading} aria-busy={loading}>
-          {loading ? "लॉग इन हो रहा है..." : "लॉग इन करें"}
+          {loading ? t.loggingIn : t.logIn}
         </Button>
-        <p className="text-center text-xs text-muted-foreground">
-          पासवर्ड भूल गए? स्टाफ अपने दुकान मालिक से, मालिक सपोर्ट से संपर्क करें।
-        </p>
+        <p className="text-center text-xs text-muted-foreground">{t.forgot}</p>
       </form>
 
       <p className="mt-6 text-center text-sm text-muted-foreground">
-        अकाउंट नहीं है?{" "}
-        <Link href="/signup" className="font-medium text-primary underline-offset-4 hover:underline">रजिस्टर करें</Link>
+        {t.noAccount}{" "}
+        <Link href="/signup" className="font-medium text-primary underline-offset-4 hover:underline">{t.register}</Link>
       </p>
     </AuthShell>
   );

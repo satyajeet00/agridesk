@@ -9,7 +9,9 @@ import java.util.List;
 public record DashboardResponse(
         long totalFarmers,
         BigDecimal totalOutstanding,
+        /** Null for staff: only the owner sees the shop's takings. */
         BigDecimal todaySales,
+        /** Null for staff. */
         BigDecimal monthSales,
         long expiringStock,
         long lowStock,

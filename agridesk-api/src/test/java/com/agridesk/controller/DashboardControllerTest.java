@@ -114,4 +114,21 @@ class DashboardControllerTest extends AbstractIntegrationTest {
         assertThat(body.get("topDebtors").get(0).get("outstandingBalance").asDouble())
                 .isEqualTo(106.0);
     }
+
+    @Test
+    void salesTotals_areOwnerOnly() throws Exception {
+        var owner = helpers.createDealer("Shop", "dsales");
+        var staff = helpers.createStaff(owner.dealerId());
+
+        mockMvc.perform(get("/api/dashboard").header("Authorization", owner.bearer()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.todaySales").value(0.0))
+                .andExpect(jsonPath("$.monthSales").value(0.0));
+
+        mockMvc.perform(get("/api/dashboard").header("Authorization", staff.bearer()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.todaySales").doesNotExist())
+                .andExpect(jsonPath("$.monthSales").doesNotExist())
+                .andExpect(jsonPath("$.totalFarmers").value(0));
+    }
 }

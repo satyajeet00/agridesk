@@ -8,7 +8,7 @@ export interface SignupParams {
   phone?: string;
   email: string;
   password?: string;
-  language?: "hi" | "en";
+  language?: "hi" | "en" | "mr";
 }
 
 export function uniqueEmail(prefix = "ui"): string {
@@ -75,8 +75,8 @@ export async function loginViaStorage(
     );
   }, session);
   await page.goto("/dashboard");
-  // Wait until the trial banner / dashboard header is visible (layout finished its API call)
-  await expect(page.getByRole("heading", { name: /डैशबोर्ड/ })).toBeVisible();
+  // Wait until the dashboard heading is visible (layout finished its API call), in any language
+  await expect(page.getByRole("heading", { level: 1, name: /डैशबोर्ड|डॅशबोर्ड|Dashboard/ })).toBeVisible();
 }
 
 export async function loginViaUi(page: Page, email: string, password = "secret123") {

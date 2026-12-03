@@ -4,7 +4,8 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { api, type Product, type ProductInput } from "@/lib/api";
 import { errorMessage, fieldErrors } from "@/lib/errors";
-import { CATEGORIES, CATEGORY_LABELS, UNITS } from "@/lib/catalog";
+import { useT } from "@/i18n";
+import { CATEGORY_VALUES, categoryLabels, unitLabels } from "@/lib/catalog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,11 +16,12 @@ import { FieldError } from "@/components/field-error";
 export function ProductFormDialog({
   open, product, onOpenChange, onSaved,
 }: { open: boolean; product: Product | null; onOpenChange: (o: boolean) => void; onSaved: () => Promise<void> | void }) {
+  const t = useT();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{product ? "प्रोडक्ट अपडेट करें" : "नया प्रोडक्ट जोड़ें"}</DialogTitle>
+          <DialogTitle>{product ? t.productForm.editTitle : t.productForm.newTitle}</DialogTitle>
         </DialogHeader>
         {/* Keyed so the form resets each time it opens for a different product. */}
         {open && <ProductForm key={product?.id ?? "new"} product={product} onDone={() => onOpenChange(false)} onSaved={onSaved} />}
@@ -31,6 +33,9 @@ export function ProductFormDialog({
 function ProductForm({
   product, onDone, onSaved,
 }: { product: Product | null; onDone: () => void; onSaved: () => Promise<void> | void }) {
+  const t = useT();
+  const categories = categoryLabels();
+  const units = unitLabels();
   const [category, setCategory] = useState(product?.category ?? "");
   const [unit, setUnit] = useState(product?.unit ?? "kg");
   const [loading, setLoading] = useState(false);
@@ -50,11 +55,11 @@ function ProductForm({
     };
 
     const local: Record<string, string> = {};
-    if (!body.name) local.name = "प्रोडक्ट का नाम ज़रूरी है";
-    if (!body.category) local.category = "कैटेगरी चुनें";
-    if (body.hsnCode && !/^(\d{4}|\d{6}|\d{8})$/.test(body.hsnCode)) local.hsnCode = "HSN 4, 6 या 8 अंकों का होता है";
-    if (!(body.gstRate! >= 0 && body.gstRate! <= 28)) local.gstRate = "GST 0 से 28% के बीच होना चाहिए";
-    if (body.lowStockThreshold != null && !(body.lowStockThreshold >= 0)) local.lowStockThreshold = "सही मात्रा डालें";
+    if (!body.name) local.name = t.productForm.nameRequired;
+    if (!body.category) local.category = t.productForm.pickCategory;
+    if (body.hsnCode && !/^(\d{4}|\d{6}|\d{8})$/.test(body.hsnCode)) local.hsnCode = t.productForm.hsnInvalid;
+    if (!(body.gstRate! >= 0 && body.gstRate! <= 28)) local.gstRate = t.productForm.gstInvalid;
+    if (body.lowStockThreshold != null && !(body.lowStockThreshold >= 0)) local.lowStockThreshold = t.productForm.qtyInvalid;
     setErrors(local);
     if (Object.keys(local).length) return;
 
@@ -62,10 +67,10 @@ function ProductForm({
     try {
       if (product) {
         await api.products.update(product.id, body);
-        toast.success("प्रोडक्ट अपडेट हो गया");
+        toast.success(t.productForm.updated);
       } else {
         await api.products.create(body);
-        toast.success("प्रोडक्ट जोड़ दिया गया");
+        toast.success(t.productForm.added);
       }
       onDone();
       await onSaved();
@@ -81,30 +86,30 @@ function ProductForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       <div className="space-y-2">
-        <Label htmlFor="p-name">प्रोडक्ट का नाम *</Label>
-        <Input id="p-name" name="name" defaultValue={product?.name} placeholder="जैसे: DAP 50kg" maxLength={120}
+        <Label htmlFor="p-name">{t.productForm.name}</Label>
+        <Input id="p-name" name="name" defaultValue={product?.name} placeholder={t.productForm.namePlaceholder} maxLength={120}
           aria-invalid={!!errors.name} aria-describedby="p-name-err" autoFocus />
         <FieldError id="p-name-err" message={errors.name} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label id="p-cat-label">कैटेगरी *</Label>
-          <Select value={category} onValueChange={(v) => setCategory(v ?? "")} items={CATEGORY_LABELS}>
+          <Label id="p-cat-label">{t.productForm.category}</Label>
+          <Select value={category} onValueChange={(v) => setCategory(v ?? "")} items={categories}>
             <SelectTrigger className="w-full" aria-labelledby="p-cat-label" aria-invalid={!!errors.category}>
-              <SelectValue placeholder="चुनें" />
+              <SelectValue placeholder={t.productForm.choose} />
             </SelectTrigger>
             <SelectContent>
-              {CATEGORIES.map((c) => <SelectItem key={c.value} value={c.value}>{c.hi} / {c.en}</SelectItem>)}
+              {CATEGORY_VALUES.map((v) => <SelectItem key={v} value={v}>{categories[v]}</SelectItem>)}
             </SelectContent>
           </Select>
           <FieldError message={errors.category} />
         </div>
         <div className="space-y-2">
-          <Label id="p-unit-label">यूनिट / Unit</Label>
-          <Select value={unit} onValueChange={(v) => setUnit(v ?? "kg")} items={UNITS}>
+          <Label id="p-unit-label">{t.productForm.unit}</Label>
+          <Select value={unit} onValueChange={(v) => setUnit(v ?? "kg")} items={units}>
             <SelectTrigger className="w-full" aria-labelledby="p-unit-label"><SelectValue /></SelectTrigger>
             <SelectContent>
-              {Object.entries(UNITS).map(([v, label]) => <SelectItem key={v} value={v}>{label}</SelectItem>)}
+              {Object.entries(units).map(([v, label]) => <SelectItem key={v} value={v}>{label}</SelectItem>)}
             </SelectContent>
           </Select>
         </div>
@@ -123,17 +128,17 @@ function ProductForm({
           <FieldError id="p-gst-err" message={errors.gstRate} />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="p-low">कम स्टॉक अलर्ट</Label>
+          <Label htmlFor="p-low">{t.productForm.lowAlert}</Label>
           <Input id="p-low" name="lowStockThreshold" type="number" min={0} step="any" defaultValue={product?.lowStockThreshold ?? ""}
-            placeholder="जैसे: 20" aria-invalid={!!errors.lowStockThreshold} aria-describedby="p-low-hint p-low-err" />
-          <p id="p-low-hint" className="text-xs text-muted-foreground">इससे कम होने पर अलर्ट</p>
+            placeholder={t.productForm.lowPlaceholder} aria-invalid={!!errors.lowStockThreshold} aria-describedby="p-low-hint p-low-err" />
+          <p id="p-low-hint" className="text-xs text-muted-foreground">{t.productForm.lowHint}</p>
           <FieldError id="p-low-err" message={errors.lowStockThreshold} />
         </div>
       </div>
       <div className="flex justify-end gap-2">
-        <Button type="button" variant="outline" onClick={onDone}>रद्द करें</Button>
+        <Button type="button" variant="outline" onClick={onDone}>{t.common.cancel}</Button>
         <Button type="submit" disabled={loading} aria-busy={loading}>
-          {loading ? "सेव हो रहा है..." : product ? "अपडेट करें" : "जोड़ें"}
+          {loading ? t.common.saving : product ? t.productForm.update : t.productForm.add}
         </Button>
       </div>
     </form>

@@ -9,9 +9,11 @@ import { TrialBanner } from "@/components/dashboard/trial-banner";
 import { getSession, type Session } from "@/lib/session";
 import { api, type Dealer } from "@/lib/api";
 import { DealerContext } from "@/lib/dealer-context";
+import { hasStoredLang, isLang, msgs, setLang, useT } from "@/i18n";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const t = useT();
   const [session, setSession] = useState<Session | null>(null);
   const [dealer, setDealer] = useState<Dealer | null>(null);
   const [ready, setReady] = useState(false);
@@ -31,6 +33,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       return;
     }
     setSession(s);
+    // A new device follows the shop's default language until someone picks one here.
+    if (!hasStoredLang() && isLang(s.language)) setLang(s.language);
     refreshDealer().finally(() => setReady(true));
   }, [router, refreshDealer]);
 
@@ -38,8 +42,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   useEffect(() => {
     const onExpired = () => {
       refreshDealer();
-      toast.error("आपका प्लान खत्म हो गया है", {
-        description: "डेटा सुरक्षित है। नया काम करने के लिए सब्सक्राइब करें।",
+      const m = msgs().plan;
+      toast.error(m.expiredToast, {
+        description: m.expiredToastDesc,
         id: "subscription-expired",
       });
     };
@@ -54,7 +59,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       dealer,
       isOwner: session.role === "owner",
       readOnly: dealer?.subscriptionStatus === "expired",
-      shopName: dealer?.shopName || session.shopName || "मेरी दुकान",
+      shopName: dealer?.shopName || session.shopName || msgs().common.myShop,
       refreshDealer,
     };
   }, [session, dealer, refreshDealer]);
@@ -62,7 +67,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   if (!ready || !value) {
     return (
       <div className="flex min-h-screen items-center justify-center text-sm text-muted-foreground" aria-busy="true">
-        लोड हो रहा है…
+        {t.common.loading}
       </div>
     );
   }
@@ -71,7 +76,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     <DealerContext.Provider value={value}>
       <div className="min-h-screen bg-background">
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-card focus:px-4 focus:py-2">
-          मुख्य सामग्री पर जाएँ
+          {t.common.skipToContent}
         </a>
         <Sidebar shopName={value.shopName} userName={value.session.name} role={value.session.role} />
         <MobileNav shopName={value.shopName} />

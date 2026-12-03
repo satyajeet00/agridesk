@@ -1,15 +1,19 @@
+"use client";
+
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n";
 import { formatINR } from "@/lib/format";
 
-/** A farmer balance: udhari in red, advance in green, zero as "चुकता". */
+/** A farmer balance: udhari in red, advance in green, zero as settled. */
 export function Balance({ value, className }: { value: number; className?: string }) {
+  const t = useT().badge;
   if (Math.abs(value) < 0.005) {
-    return <span className={cn("text-sm font-semibold text-success", className)}>✓ चुकता</span>;
+    return <span className={cn("text-sm font-semibold text-success", className)}>{t.settled}</span>;
   }
   if (value < 0) {
     return (
-      <span className={cn("tabular text-sm font-semibold text-success", className)} title="एडवांस जमा">
-        {formatINR(-value)} एडवांस
+      <span className={cn("tabular text-sm font-semibold text-success", className)} title={t.advanceTitle}>
+        {formatINR(-value)} {t.advance}
       </span>
     );
   }

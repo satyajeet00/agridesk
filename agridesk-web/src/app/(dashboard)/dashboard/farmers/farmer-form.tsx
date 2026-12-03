@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { api, type Farmer } from "@/lib/api";
 import { errorCode, errorMessage, fieldErrors } from "@/lib/errors";
+import { useT } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,6 +14,7 @@ import { FieldError } from "@/components/field-error";
 export function FarmerFormDialog({
   open, farmer, onOpenChange, onSaved,
 }: { open: boolean; farmer: Farmer | null; onOpenChange: (o: boolean) => void; onSaved: () => Promise<void> | void }) {
+  const t = useT();
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -26,8 +28,8 @@ export function FarmerFormDialog({
       crops: String(fd.get("crops") ?? "").trim() || undefined,
     };
     const local: Record<string, string> = {};
-    if (!body.name) local.name = "नाम ज़रूरी है";
-    if (body.phone.replace(/\D/g, "").length < 10) local.phone = "सही 10 अंकों का मोबाइल नंबर डालें";
+    if (!body.name) local.name = t.farmerForm.nameRequired;
+    if (body.phone.replace(/\D/g, "").length < 10) local.phone = t.errors.invalid_phone;
     setErrors(local);
     if (Object.keys(local).length) return;
 
@@ -35,10 +37,10 @@ export function FarmerFormDialog({
     try {
       if (farmer) {
         await api.farmers.update(farmer.id, body);
-        toast.success("किसान अपडेट हो गया");
+        toast.success(t.farmerForm.updated);
       } else {
         await api.farmers.create(body);
-        toast.success("किसान जोड़ दिया गया");
+        toast.success(t.farmerForm.added);
       }
       onOpenChange(false);
       await onSaved();
@@ -55,18 +57,18 @@ export function FarmerFormDialog({
     <Dialog open={open} onOpenChange={(o) => { setErrors({}); onOpenChange(o); }}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{farmer ? "किसान अपडेट करें" : "नया किसान जोड़ें"}</DialogTitle>
+          <DialogTitle>{farmer ? t.farmerForm.editTitle : t.farmerForm.newTitle}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="f-name">नाम / Name *</Label>
-              <Input id="f-name" name="name" defaultValue={farmer?.name} placeholder="किसान का नाम" maxLength={120}
+              <Label htmlFor="f-name">{t.farmerForm.name}</Label>
+              <Input id="f-name" name="name" defaultValue={farmer?.name} placeholder={t.farmerForm.namePlaceholder} maxLength={120}
                 aria-invalid={!!errors.name} aria-describedby="f-name-err" autoFocus />
               <FieldError id="f-name-err" message={errors.name} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="f-phone">फ़ोन / Phone *</Label>
+              <Label htmlFor="f-phone">{t.farmerForm.phone}</Label>
               <Input id="f-phone" name="phone" type="tel" inputMode="numeric" defaultValue={farmer?.phone} placeholder="98765 43210"
                 aria-invalid={!!errors.phone} aria-describedby="f-phone-err" />
               <FieldError id="f-phone-err" message={errors.phone} />
@@ -74,18 +76,18 @@ export function FarmerFormDialog({
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="f-village">गाँव / Village</Label>
-              <Input id="f-village" name="village" defaultValue={farmer?.village || ""} placeholder="गाँव का नाम" maxLength={120} />
+              <Label htmlFor="f-village">{t.farmerForm.village}</Label>
+              <Input id="f-village" name="village" defaultValue={farmer?.village || ""} placeholder={t.farmerForm.villagePlaceholder} maxLength={120} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="f-crops">फसल / Crops</Label>
-              <Input id="f-crops" name="crops" defaultValue={farmer?.crops || ""} placeholder="गेहूं, धान, सोयाबीन" maxLength={255} />
+              <Label htmlFor="f-crops">{t.farmerForm.crops}</Label>
+              <Input id="f-crops" name="crops" defaultValue={farmer?.crops || ""} placeholder={t.farmerForm.cropsPlaceholder} maxLength={255} />
             </div>
           </div>
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>रद्द करें</Button>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{t.common.cancel}</Button>
             <Button type="submit" disabled={loading} aria-busy={loading}>
-              {loading ? "सेव हो रहा है..." : farmer ? "अपडेट करें" : "जोड़ें"}
+              {loading ? t.common.saving : farmer ? t.farmerForm.update : t.farmerForm.add}
             </Button>
           </div>
         </form>

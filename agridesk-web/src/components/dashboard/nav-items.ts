@@ -1,13 +1,14 @@
 import { LayoutDashboard, Users, Package, Receipt, BookOpen, Settings } from "lucide-react";
 
+/** `key` is the label in i18n/messages/common.ts (nav). */
 export const navItems = [
-  { href: "/dashboard", labelHi: "डैशबोर्ड", labelEn: "Dashboard", icon: LayoutDashboard },
-  { href: "/dashboard/billing", labelHi: "बिलिंग", labelEn: "Billing", icon: Receipt },
-  { href: "/dashboard/farmers", labelHi: "किसान", labelEn: "Farmers", icon: Users },
-  { href: "/dashboard/ledger", labelHi: "उधारी खाता", labelEn: "Credit Ledger", icon: BookOpen },
-  { href: "/dashboard/inventory", labelHi: "स्टॉक", labelEn: "Inventory", icon: Package },
-  { href: "/dashboard/settings", labelHi: "सेटिंग्स", labelEn: "Settings", icon: Settings },
-];
+  { href: "/dashboard", key: "dashboard", icon: LayoutDashboard },
+  { href: "/dashboard/billing", key: "billing", icon: Receipt },
+  { href: "/dashboard/farmers", key: "farmers", icon: Users },
+  { href: "/dashboard/ledger", key: "ledger", icon: BookOpen },
+  { href: "/dashboard/inventory", key: "inventory", icon: Package },
+  { href: "/dashboard/settings", key: "settings", icon: Settings },
+] as const;
 
 export function isActive(pathname: string, href: string) {
   return href === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(href);

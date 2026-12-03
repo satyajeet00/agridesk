@@ -8,6 +8,7 @@ import { api, type Farmer } from "@/lib/api";
 import { useLoad } from "@/lib/use-load";
 import { useDealer } from "@/lib/dealer-context";
 import { errorMessage } from "@/lib/errors";
+import { useT } from "@/i18n";
 import { formatINR, initials } from "@/lib/format";
 import { openWhatsApp, reminderMessage } from "@/lib/whatsapp";
 import { Button } from "@/components/ui/button";
@@ -21,6 +22,7 @@ import { FarmerFormDialog } from "./farmer-form";
 import FarmersLoading from "./loading";
 
 export default function FarmersPage() {
+  const t = useT();
   const router = useRouter();
   const { isOwner, shopName } = useDealer();
   const { data: farmers, error, reload } = useLoad(() => api.farmers.list());
@@ -51,10 +53,10 @@ export default function FarmersPage() {
     if (!deleteTarget) return;
     try {
       await api.farmers.delete(deleteTarget.id);
-      toast.success("किसान हटा दिया गया");
+      toast.success(t.farmers.deleted);
       await reload();
     } catch (e) {
-      toast.error(errorMessage(e, "हटाने में दिक्कत आई"));
+      toast.error(errorMessage(e, t.farmers.deleteFailed));
     }
     setDeleteTarget(null);
   }
@@ -62,17 +64,17 @@ export default function FarmersPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="किसान / Farmers"
-        subtitle={`${farmers.length} किसान · कुल उधारी ${formatINR(totalUdhari)}`}
-        action={<Button onClick={openNew}><Plus className="h-4 w-4" /> किसान जोड़ें</Button>}
+        title={t.farmers.title}
+        subtitle={t.farmers.subtitle(farmers.length, formatINR(totalUdhari))}
+        action={<Button onClick={openNew}><Plus className="h-4 w-4" /> {t.farmers.add}</Button>}
       />
 
       <div className="relative max-w-sm">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
         <input
           type="search"
-          aria-label="किसान खोजें"
-          placeholder="नाम, फ़ोन या गाँव से खोजें..."
+          aria-label={t.farmers.searchLabel}
+          placeholder={t.farmers.searchPlaceholder}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="h-10 w-full rounded-lg border border-input bg-card pl-9 pr-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -83,11 +85,11 @@ export default function FarmersPage() {
         <Table>
           <TableHeader>
             <TableRow className="bg-muted hover:bg-muted">
-              <TableHead>नाम / Name</TableHead>
-              <TableHead className="hidden sm:table-cell">फ़ोन / Phone</TableHead>
-              <TableHead className="hidden sm:table-cell">गाँव / Village</TableHead>
-              <TableHead className="hidden md:table-cell">फसल / Crops</TableHead>
-              <TableHead className="text-right">उधारी</TableHead>
+              <TableHead>{t.farmers.colName}</TableHead>
+              <TableHead className="hidden sm:table-cell">{t.farmers.colPhone}</TableHead>
+              <TableHead className="hidden sm:table-cell">{t.farmers.colVillage}</TableHead>
+              <TableHead className="hidden md:table-cell">{t.farmers.colCrops}</TableHead>
+              <TableHead className="text-right">{t.farmers.colCredit}</TableHead>
               <TableHead className="w-10 sm:w-28"><span className="sr-only">Actions</span></TableHead>
             </TableRow>
           </TableHeader>
@@ -96,13 +98,13 @@ export default function FarmersPage() {
               <TableRow>
                 <TableCell colSpan={6}>
                   {search ? (
-                    <EmptyState icon={Search} title="कोई किसान नहीं मिला" hint="दूसरे शब्दों से खोजें" />
+                    <EmptyState icon={Search} title={t.farmers.noMatch} hint={t.farmers.noMatchHint} />
                   ) : (
                     <EmptyState
                       icon={Users}
-                      title="अभी कोई किसान नहीं"
-                      hint="अपना पहला किसान जोड़ कर शुरू करें"
-                      action={<Button size="sm" onClick={openNew}><Plus className="h-4 w-4" /> पहला किसान जोड़ें</Button>}
+                      title={t.farmers.empty}
+                      hint={t.farmers.emptyHint}
+                      action={<Button size="sm" onClick={openNew}><Plus className="h-4 w-4" /> {t.farmers.addFirst}</Button>}
                     />
                   )}
                 </TableCell>
@@ -140,35 +142,35 @@ export default function FarmersPage() {
                       {f.outstandingBalance > 0 && (
                         <Tooltip>
                           <TooltipTrigger
-                            aria-label="WhatsApp रिमाइंडर"
+                            aria-label={t.farmers.remind}
                             className="rounded-lg p-2 text-whatsapp hover:bg-success-soft"
                             onClick={() => openWhatsApp(f.phone, reminderMessage(f.name, f.outstandingBalance, shopName))}
                           >
                             <MessageCircle className="h-4 w-4" />
                           </TooltipTrigger>
-                          <TooltipContent>WhatsApp रिमाइंडर</TooltipContent>
+                          <TooltipContent>{t.farmers.remind}</TooltipContent>
                         </Tooltip>
                       )}
                       <Tooltip>
                         <TooltipTrigger
-                          aria-label="संपादित करें"
+                          aria-label={t.common.edit}
                           className="hidden rounded-lg p-2 text-muted-foreground hover:bg-accent hover:text-foreground sm:inline-flex"
                           onClick={() => { setEditFarmer(f); setFormOpen(true); }}
                         >
                           <Pencil className="h-4 w-4" />
                         </TooltipTrigger>
-                        <TooltipContent>संपादित करें</TooltipContent>
+                        <TooltipContent>{t.common.edit}</TooltipContent>
                       </Tooltip>
                       {isOwner && (
                         <Tooltip>
                           <TooltipTrigger
-                            aria-label="हटाएं"
+                            aria-label={t.common.delete}
                             className="hidden rounded-lg p-2 text-muted-foreground hover:bg-destructive-soft hover:text-destructive sm:inline-flex"
                             onClick={() => setDeleteTarget(f)}
                           >
                             <Trash2 className="h-4 w-4" />
                           </TooltipTrigger>
-                          <TooltipContent>हटाएं</TooltipContent>
+                          <TooltipContent>{t.common.delete}</TooltipContent>
                         </Tooltip>
                       )}
                       <ChevronRight className="h-4 w-4 text-muted-foreground" aria-hidden />
@@ -192,8 +194,8 @@ export default function FarmersPage() {
         open={!!deleteTarget}
         onOpenChange={(open) => !open && setDeleteTarget(null)}
         onConfirm={handleDelete}
-        title={`"${deleteTarget?.name}" को हटाएं?`}
-        description="सिर्फ़ वे किसान हटाए जा सकते हैं जिनका कोई बिल या उधारी रिकॉर्ड नहीं है। हिसाब वाले किसान सुरक्षित रहते हैं।"
+        title={t.farmers.deleteTitle(deleteTarget?.name ?? "")}
+        description={t.farmers.deleteDesc}
       />
     </div>
   );

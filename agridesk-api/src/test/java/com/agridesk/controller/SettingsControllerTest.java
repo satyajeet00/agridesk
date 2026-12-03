@@ -42,6 +42,20 @@ class SettingsControllerTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void language_acceptsHindiEnglishMarathi_rejectsOthers() throws Exception {
+        var dealer = helpers.createDealer();
+        for (String lang : new String[] {"mr", "en", "hi"}) {
+            mockMvc.perform(put("/api/settings/dealer").header("Authorization", dealer.bearer())
+                            .contentType(MediaType.APPLICATION_JSON).content(helpers.toJson(Map.of("shopName", "Shop", "language", lang))))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.language").value(lang));
+        }
+        mockMvc.perform(put("/api/settings/dealer").header("Authorization", dealer.bearer())
+                        .contentType(MediaType.APPLICATION_JSON).content(helpers.toJson(Map.of("shopName", "Shop", "language", "fr"))))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void addStaff_succeeds() throws Exception {
         var dealer = helpers.createDealer("Shop", "sadd");
         Map<String, Object> body = Map.of(

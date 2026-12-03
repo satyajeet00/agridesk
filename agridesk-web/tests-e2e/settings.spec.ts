@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { apiSignup, loginViaStorage, uniqueEmail } from "./helpers";
+import { apiCall, apiSignup, loginViaStorage, uniqueEmail } from "./helpers";
 
 test.describe("Settings UI", () => {
   test("update dealer shop details and GSTIN", async ({ page }) => {
@@ -24,28 +24,20 @@ test.describe("Settings UI", () => {
     await expect(page.locator('input[name="gstin"]')).toHaveValue("22AAAAA0000A1Z5");
   });
 
-  test("switch language to English persists and updates sidebar labels", async ({ page }) => {
+  test("saving English as the shop language switches this phone and persists", async ({ page }) => {
     const dealer = await apiSignup({ email: uniqueEmail("set-lang") });
     await loginViaStorage(page, dealer);
     await page.goto("/dashboard/settings");
 
-    // Click the English radio button (peer-checked label)
-    await page.getByText("English").click();
+    await page.locator('label:has(input[name="language"][value="en"])').click();
     await page.getByRole("button", { name: /^सेव करें$/ }).click();
-    await expect(page.getByText("जानकारी अपडेट हो गई")).toBeVisible();
-
-    // Update local session.language to en so layout re-reads it on next nav
-    await page.evaluate(() => {
-      const raw = localStorage.getItem("agridesk.session");
-      if (raw) {
-        const s = JSON.parse(raw);
-        s.language = "en";
-        localStorage.setItem("agridesk.session", JSON.stringify(s));
-      }
-    });
-    await page.goto("/dashboard");
-    // Sidebar should now show "Dashboard" label
+    await expect(page.getByText("Details updated")).toBeVisible();
     await expect(page.getByRole("link", { name: /^Dashboard$/ })).toBeVisible();
+
+    const saved = await apiCall<{ language: string }>(dealer.token, "GET", "/api/settings/dealer");
+    expect(saved.body.language).toBe("en");
+    await page.goto("/dashboard");
+    await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
   });
 
   test("add a staff member, then remove them", async ({ page }) => {

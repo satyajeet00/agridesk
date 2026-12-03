@@ -1,5 +1,6 @@
 import { formatINR } from "./format";
 import type { Bill } from "./api";
+import { msgs } from "@/i18n";
 
 function waNumber(phone: string): string {
   const digits = phone.replace(/\D/g, "");
@@ -12,32 +13,25 @@ export function openWhatsApp(phone: string, message: string) {
 }
 
 export function reminderMessage(farmerName: string, amount: number, shopName: string): string {
-  return [
-    `नमस्ते ${farmerName} जी,`,
-    ``,
-    `${shopName} में आपके खाते में ${formatINR(amount)} बाकी हैं।`,
-    `सुविधा अनुसार जल्द भुगतान कर दें।`,
-    ``,
-    `धन्यवाद,`,
-    shopName,
-  ].join("\n");
+  return msgs().whatsapp.reminder(farmerName, formatINR(amount), shopName);
 }
 
 export function billMessage(bill: Bill, shopName: string): string {
+  const w = msgs().whatsapp;
   const items = bill.items
     .map((i) => `• ${i.productName} × ${i.quantity} ${i.unit} = ${formatINR(i.total + i.gstAmount)}`)
     .join("\n");
   return [
     `*${shopName}*`,
-    `बिल ${bill.billNo} · ${new Date(bill.createdAt).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}`,
+    `${w.bill} ${bill.billNo} · ${new Date(bill.createdAt).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}`,
     ``,
     items,
     ``,
     bill.gstAmount > 0 ? `GST: ${formatINR(bill.gstAmount)}` : "",
-    `*कुल: ${formatINR(bill.totalAmount)}*`,
-    `भुगतान: ${formatINR(bill.paidAmount)}`,
-    bill.creditAmount > 0 ? `*उधारी: ${formatINR(bill.creditAmount)}*` : "",
+    `*${w.total}: ${formatINR(bill.totalAmount)}*`,
+    `${w.paid}: ${formatINR(bill.paidAmount)}`,
+    bill.creditAmount > 0 ? `*${w.credit}: ${formatINR(bill.creditAmount)}*` : "",
     ``,
-    `धन्यवाद 🙏`,
+    w.thanks,
   ].filter((l, i, a) => l !== "" || a[i - 1] !== "").join("\n");
 }

@@ -1,27 +1,25 @@
-/** Product categories and units accepted by the API (ProductRequest). */
-export const CATEGORIES = [
-  { value: "fertilizer", hi: "खाद", en: "Fertilizer" },
-  { value: "pesticide", hi: "कीटनाशक", en: "Pesticide" },
-  { value: "seed", hi: "बीज", en: "Seed" },
-  { value: "other", hi: "अन्य", en: "Other" },
-] as const;
+import { currentLang, msgs } from "@/i18n";
+import { DICTS } from "@/i18n/dict";
 
-export const CATEGORY_LABELS: Record<string, string> = Object.fromEntries(
-  CATEGORIES.map((c) => [c.value, `${c.hi} / ${c.en}`])
-);
+/** Product categories and units accepted by the API (ProductRequest). Labels come from i18n. */
+export const CATEGORY_VALUES = ["fertilizer", "pesticide", "seed", "other"] as const;
+export const UNIT_VALUES = ["kg", "litre", "packet", "bottle", "bag", "piece", "roll"] as const;
 
-export function categoryHi(value: string): string {
-  return CATEGORIES.find((c) => c.value === value)?.hi ?? value;
+/** "खाद / Fertilizer" in Hindi and Marathi (dealers know both words), plain "Fertilizer" in English. */
+export function categoryLabels(): Record<string, string> {
+  const local = msgs().categories as Record<string, string>;
+  const en = DICTS.en.categories as Record<string, string>;
+  return Object.fromEntries(CATEGORY_VALUES.map((v) => [v, currentLang() === "en" ? en[v] : `${local[v]} / ${en[v]}`]));
 }
 
-export const UNITS: Record<string, string> = {
-  kg: "kg",
-  litre: "litre",
-  packet: "packet",
-  bottle: "bottle",
-  bag: "bag / बोरी",
-  piece: "piece",
-};
+/** Short local name for badges ("खाद", "खत", "Fertilizer"). */
+export function categoryName(value: string): string {
+  return (msgs().categories as Record<string, string>)[value] ?? value;
+}
+
+export function unitLabels(): Record<string, string> {
+  return msgs().units;
+}
 
 /** GST slabs used for agri inputs (most fertilisers 5%, pesticides 18%, seeds 0%). */
 export const GST_SLABS = [0, 5, 12, 18, 28];

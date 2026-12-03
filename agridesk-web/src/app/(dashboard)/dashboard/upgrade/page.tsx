@@ -6,20 +6,11 @@ import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
 import { useDealer } from "@/lib/dealer-context";
 import { errorMessage } from "@/lib/errors";
+import { useT } from "@/i18n";
 import { formatDate } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { PageHeader } from "@/components/page-header";
-
-const FEATURES = [
-  "अनलिमिटेड किसान, बिल और उधारी एंट्री",
-  "GST बिल (CGST/SGST, HSN) प्रिंट और WhatsApp पर",
-  "स्टॉक, बैच और एक्सपायरी ट्रैकिंग",
-  "किसान का पूरा खाता स्टेटमेंट",
-  "WhatsApp पर उधारी रिमाइंडर",
-  "स्टाफ अकाउंट (सीमित अधिकार के साथ)",
-  "हिंदी + English",
-];
 
 type RazorpayResponse = { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string };
 type RazorpayCtor = new (o: Record<string, unknown>) => { open: () => void };
@@ -43,13 +34,14 @@ function loadCheckout(): Promise<RazorpayCtor> {
 
 export default function UpgradePage() {
   const { dealer, isOwner, session, refreshDealer } = useDealer();
+  const t = useT();
   const [busy, setBusy] = useState(false);
 
   if (!dealer) {
     return (
       <div className="space-y-6">
-        <PageHeader title="प्लान / Subscription" />
-        <p className="text-sm text-muted-foreground" role="status">लोड हो रहा है…</p>
+        <PageHeader title={t.upgrade.title} />
+        <p className="text-sm text-muted-foreground" role="status">{t.common.loading}</p>
       </div>
     );
   }
@@ -65,7 +57,7 @@ export default function UpgradePage() {
         amount: order.amount,
         currency: order.currency,
         name: "AgriDesk",
-        description: "मासिक प्लान · ₹499",
+        description: t.upgrade.checkoutDesc,
         order_id: order.orderId,
         prefill: { email: session.email, name: session.name },
         theme: { color: "#15803d" },
@@ -77,13 +69,13 @@ export default function UpgradePage() {
               razorpayPaymentId: r.razorpay_payment_id,
               razorpaySignature: r.razorpay_signature,
             });
-            toast.success("भुगतान हो गया, प्लान चालू है", {
-              description: res.paidUntil ? `${formatDate(res.paidUntil)} तक` : undefined,
+            toast.success(t.upgrade.paidOk, {
+              description: res.paidUntil ? t.upgrade.until(formatDate(res.paidUntil)) : undefined,
             });
             await refreshDealer();
           } catch (e) {
             // The webhook still activates the plan if the payment went through.
-            toast.error(errorMessage(e, "भुगतान की पुष्टि नहीं हो पाई। पैसा कटा है तो कुछ मिनट में प्लान अपने आप चालू हो जाएगा।"));
+            toast.error(errorMessage(e, t.upgrade.verifyFailed));
           } finally {
             setBusy(false);
           }
@@ -92,43 +84,43 @@ export default function UpgradePage() {
       rzp.open();
     } catch (e) {
       setBusy(false);
-      if (e instanceof ApiError && e.status === 503) toast.error("भुगतान अभी चालू नहीं है। सपोर्ट से संपर्क करें।");
-      else if (e instanceof Error && e.message.startsWith("razorpay")) toast.error("भुगतान पेज नहीं खुल सका। इंटरनेट जाँच कर दोबारा कोशिश करें।");
+      if (e instanceof ApiError && e.status === 503) toast.error(t.upgrade.notEnabled);
+      else if (e instanceof Error && e.message.startsWith("razorpay")) toast.error(t.upgrade.checkoutFailed);
       else toast.error(errorMessage(e));
     }
   }
 
   return (
     <div className="space-y-6">
-      <PageHeader title="प्लान / Subscription" subtitle="एक प्लान, सब कुछ शामिल" />
+      <PageHeader title={t.upgrade.title} subtitle={t.upgrade.subtitle} />
 
       <div className="mx-auto max-w-md space-y-5">
         {status === "expired" && (
-          <StatusNote tone="danger" icon={AlertTriangle} title="आपका प्लान खत्म हो गया है"
-            text="सारा डेटा सुरक्षित है और देखा जा सकता है। नए बिल और एंट्री के लिए सब्सक्राइब करें." />
+          <StatusNote tone="danger" icon={AlertTriangle} title={t.upgrade.expiredTitle}
+            text={t.upgrade.expiredText} />
         )}
         {status === "trial" && (
-          <StatusNote tone="warning" icon={Crown} title={`फ्री ट्रायल · ${dealer.daysLeft} दिन बाकी`}
-            text={dealer.trialEndsAt ? `ट्रायल ${formatDate(dealer.trialEndsAt)} को खत्म होगा।` : ""} />
+          <StatusNote tone="warning" icon={Crown} title={t.upgrade.trialTitle(dealer.daysLeft)}
+            text={dealer.trialEndsAt ? t.upgrade.trialText(formatDate(dealer.trialEndsAt)) : ""} />
         )}
         {status === "active" && (
-          <StatusNote tone="success" icon={ShieldCheck} title="आपका प्लान चालू है"
-            text={dealer.paidUntil ? `${formatDate(dealer.paidUntil)} तक (${dealer.daysLeft} दिन)। पहले से भुगतान करने पर 30 दिन और जुड़ जाते हैं।` : ""} />
+          <StatusNote tone="success" icon={ShieldCheck} title={t.upgrade.activeTitle}
+            text={dealer.paidUntil ? t.upgrade.activeText(formatDate(dealer.paidUntil), dealer.daysLeft) : ""} />
         )}
 
         <Card className="border-2 border-primary/30 shadow-md">
           <CardContent className="p-6 sm:p-8">
             <div className="text-center">
-              <span className="rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground">सब कुछ शामिल</span>
+              <span className="rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground">{t.upgrade.everything}</span>
               <p className="mt-4">
                 <span className="tabular text-5xl font-bold text-foreground">₹499</span>
-                <span className="text-sm text-muted-foreground">/महीना</span>
+                <span className="text-sm text-muted-foreground">{t.upgrade.perMonth}</span>
               </p>
-              <p className="mt-1 text-xs text-muted-foreground">हर भुगतान पर 30 दिन · कोई ऑटो-डेबिट नहीं</p>
+              <p className="mt-1 text-xs text-muted-foreground">{t.upgrade.note}</p>
             </div>
 
             <ul className="mt-6 space-y-2.5">
-              {FEATURES.map((f) => (
+              {t.upgrade.benefits.map((f) => (
                 <li key={f} className="flex items-start gap-2.5 text-sm text-foreground">
                   <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent">
                     <Check className="h-3 w-3 text-primary" aria-hidden />
@@ -141,14 +133,14 @@ export default function UpgradePage() {
             {isOwner ? (
               <Button size="lg" className="mt-6 w-full" onClick={handlePay} disabled={busy} aria-busy={busy}>
                 <Crown className="h-4 w-4" />
-                {busy ? "भुगतान पेज खुल रहा है..." : status === "active" ? "अगले 30 दिन के लिए भुगतान करें" : "अभी सब्सक्राइब करें"}
+                {busy ? t.upgrade.opening : status === "active" ? t.upgrade.payAhead : t.upgrade.subscribeNow}
               </Button>
             ) : (
               <p className="mt-6 flex items-center justify-center gap-2 rounded-lg bg-muted px-3 py-2.5 text-sm text-muted-foreground">
-                <Lock className="h-4 w-4" aria-hidden /> भुगतान सिर्फ़ दुकान मालिक कर सकते हैं।
+                <Lock className="h-4 w-4" aria-hidden /> {t.upgrade.ownerOnly}
               </p>
             )}
-            <p className="mt-3 text-center text-xs text-muted-foreground">UPI, कार्ड और नेट बैंकिंग · Razorpay से सुरक्षित भुगतान</p>
+            <p className="mt-3 text-center text-xs text-muted-foreground">{t.upgrade.secure}</p>
           </CardContent>
         </Card>
       </div>

@@ -43,8 +43,9 @@ WhatsApp reminders, two-tap workflows, ₹499/month flat.
 - **Stock + expiry tracking**: batches expiring in 30 days, per-product
   low-stock thresholds, expired batches can't be sold.
 - **Owner / staff roles** enforced on the server; removed staff lose access at once.
-- **Hindi-first UI** with English toggle, designed for shop owners with
-  no SaaS experience.
+- **Hindi, Marathi and English UI**: a हि · म · EN switch on every screen (per phone),
+  plus a shop default language for new phones and staff. Translations live in
+  `agridesk-web/src/i18n/messages/`; TypeScript fails the build if a language misses a string.
 - **Single ₹499/month flat plan**, 14-day free trial, Razorpay-billed.
 - **Founding Member pricing**: first 10 dealers get ₹299/month locked for 6 months — used as a controlled beta to validate retention before opening the public price.
 
@@ -53,7 +54,7 @@ WhatsApp reminders, two-tap workflows, ₹499/month flat.
 ```mermaid
 flowchart LR
     subgraph Client
-        W["Next.js 16 web app<br/>(Hindi + English UI)"]
+        W["Next.js 16 web app<br/>(Hindi, Marathi, English UI)"]
     end
     subgraph Edge
         V[Vercel CDN + SSL]
@@ -99,19 +100,19 @@ with a tampered request body. See `docs/HLD.md` for the full system design.
 
 ## Tests — current numbers
 
-- **94 backend tests** (JUnit + MockMvc, running the real Flyway migrations) covering
+- **95 backend tests** (JUnit + MockMvc, running the real Flyway migrations) covering
   controllers, money and stock rules, bill cancellation, roles, the subscription
   gate, rate limits, the Razorpay webhook and multi-tenant isolation.
-- **25 Playwright UI tests** covering signup/login, farmers, ledger, billing
-  (create, detail, cancel), inventory, settings and staff, against a real backend.
+- **28 Playwright UI tests** covering signup/login, farmers, ledger, billing
+  (create, detail, cancel), inventory, settings and staff, language switching, against a real backend.
 - **PowerShell e2e** (`docs/e2e-test.ps1`) for live-stack CORS preflight
   and real-network JWT round-trip.
 - Backend line coverage: see the live badge above (JaCoCo, latest CI run).
 - All three suites are part of CI and gate merges to `main`.
 
 ```text
-Backend  : mvn -B verify                              # 94 tests
-Frontend : npm run test:ui   (in agridesk-web/)       # 25 Playwright tests (incl. phone width)
+Backend  : mvn -B verify                              # 95 tests
+Frontend : npm run test:ui   (in agridesk-web/)       # 28 Playwright tests (incl. phone width, languages)
 Live HTTP: pwsh -File docs/e2e-test.ps1               # against running stack
 ```
 
@@ -179,7 +180,7 @@ pwsh -File docs/e2e-test.ps1
 │   │   ├── security/             JWT filter, CurrentUser, SecurityConfig
 │   │   └── config/               OpenApiConfig, GlobalExceptionHandler
 │   └── src/test/java/com/agridesk/
-│       └── controller/, security/  94 JUnit + MockMvc tests
+│       └── controller/, security/  95 JUnit + MockMvc tests
 │
 ├── agridesk-web/                 Next.js 16 (App Router) + TypeScript
 │   ├── src/app/
@@ -187,7 +188,7 @@ pwsh -File docs/e2e-test.ps1
 │   │   └── (dashboard)/dashboard/  farmers, billing, inventory, ledger, settings
 │   ├── src/lib/                  api client, session, subscription helpers
 │   ├── src/components/           ui/ + dashboard/ + delete-confirm.tsx
-│   └── tests-e2e/                25 Playwright tests
+│   └── tests-e2e/                28 Playwright tests
 │
 ├── docs/
 │   ├── HLD.md                    Full High-Level Design (data model, sequences, test catalog)

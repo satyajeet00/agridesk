@@ -244,8 +244,9 @@ export type Staff = {
 export type DashboardData = {
   totalFarmers: number;
   totalOutstanding: number;
-  todaySales: number;
-  monthSales: number;
+  /** null for staff: sales totals are owner-only. */
+  todaySales: number | null;
+  monthSales: number | null;
   expiringStock: number;
   lowStock: number;
   topDebtors: Farmer[];

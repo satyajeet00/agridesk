@@ -37,3 +37,21 @@ Fixed:
 - N+1 on the bills list (`default_batch_fetch_size`)
 
 Harder than expected: the atomic update skips Hibernate's in-memory copy, and `refresh()` cascades into the ledger collections and brings back just-deleted entries. Solved by reading back only the balance column. Report: `replica/validation-report.md`.
+
+## 2026-12-03: Hindi, Marathi and English
+- Every screen, toast, error message, the invoice and the WhatsApp texts now come from typed dictionaries in `agridesk-web/src/i18n/messages/`. Hindi is unchanged; English and Marathi were added.
+- There is a हि · म · EN switch on the landing, login and signup pages, in the sidebar and in the phone header. The choice is per phone (localStorage).
+- Settings → language is the shop default. It is used on new phones and staff logins, and is also applied on the phone that saved it.
+- Server: Flyway `V2__marathi_language.sql`, and validation now accepts `mr`.
+- GST terms (GSTIN, HSN, CGST/SGST, Taxable) stay in English on invoices in every language.
+- Removed the landing claim "thousands of dealers already use AgriDesk".
+- Tests: JUnit 95/95, Playwright 28/28 (new `i18n.spec.ts`), lint clean.
+- To do: have a native speaker review the Marathi.
+
+## 2026-12-03 — Brand, landing, login, owner-only sales
+- New logo (seedling out of an open account book), drawn in-house as SVG: `components/dashboard/brand.tsx` (`BrandMark`, `Logo`), favicon `app/icon.svg`; default favicon.ico removed.
+- Login/signup: dark brand panel with field-row pattern and product glimpse cards; phones get a green header band with the form card overlapping it.
+- Landing rebuilt: split hero with phone preview, register-vs-AgriDesk comparison, 3 steps, features, pricing, FAQ (5), CTA. All copy in hi/en/mr.
+- Today's / this month's sales are owner-only: API returns null for staff (`DashboardControllerTest.salesTotals_areOwnerOnly`), dashboard hides the cards.
+- Caught by E2E: form column covered the desktop language switcher (fixed with z-index).
+- Backend 96/96, Playwright 28/28.

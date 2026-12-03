@@ -3,8 +3,10 @@
 import { useEffect } from "react";
 import { AlertTriangle, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 
 export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  const t = useT();
   useEffect(() => {
     console.error(error);
   }, [error]);
@@ -15,13 +17,13 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
         <AlertTriangle className="h-8 w-8 text-destructive" aria-hidden />
       </div>
       <div>
-        <h1 className="text-2xl font-bold text-foreground">कुछ गड़बड़ हो गई</h1>
+        <h1 className="text-2xl font-bold text-foreground">{t.crash.title}</h1>
         <p className="mt-2 max-w-sm text-sm text-muted-foreground">
-          आपका डेटा सुरक्षित है। पेज दोबारा लोड करके देखें।
+          {t.crash.body}
           {error.digest && <span className="mt-1 block text-xs">Ref: {error.digest}</span>}
         </p>
       </div>
-      <Button onClick={reset}><RotateCw className="h-4 w-4" /> दोबारा कोशिश करें</Button>
+      <Button onClick={reset}><RotateCw className="h-4 w-4" /> {t.common.retry}</Button>
     </main>
   );
 }

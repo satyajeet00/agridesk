@@ -46,8 +46,10 @@ public class DashboardService {
 
         long totalFarmers = farmerRepository.countByDealer_Id(dealerId);
         BigDecimal totalOutstanding = farmerRepository.sumOutstandingByDealer(dealerId);
-        BigDecimal todaySales = billRepository.sumTotalAmountSince(dealerId, startOfDay);
-        BigDecimal monthSales = billRepository.sumTotalAmountSince(dealerId, startOfMonth);
+        // Shop takings are the owner's business; staff get null and the screen hides the cards.
+        boolean owner = CurrentUser.isOwner();
+        BigDecimal todaySales = owner ? billRepository.sumTotalAmountSince(dealerId, startOfDay) : null;
+        BigDecimal monthSales = owner ? billRepository.sumTotalAmountSince(dealerId, startOfMonth) : null;
         long expiringStock = stockBatchRepository.countExpiring(dealerId, now, now.plus(30, ChronoUnit.DAYS));
         long lowStock = productRepository.findByDealer_IdOrderByNameAsc(dealerId).stream()
                 .filter(p -> ProductResponse.isLowStock(p, ProductResponse.sellableQuantity(p)))
@@ -63,7 +65,8 @@ public class DashboardService {
 
         return new DashboardResponse(
                 totalFarmers,
-                nz(totalOutstanding), nz(todaySales), nz(monthSales),
+                nz(totalOutstanding),
+                owner ? nz(todaySales) : null, owner ? nz(monthSales) : null,
                 expiringStock, lowStock,
                 topDebtors, recentBills
         );

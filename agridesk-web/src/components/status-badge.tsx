@@ -1,4 +1,7 @@
+"use client";
+
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n";
 
 const TONES = {
   success: "bg-success-soft text-success-soft-foreground",
@@ -17,13 +20,15 @@ export function Badge({ tone, children, className }: { tone: keyof typeof TONES;
 }
 
 export function BillStatusBadge({ status }: { status: "paid" | "partial" | "cancelled" }) {
-  if (status === "cancelled") return <Badge tone="muted">रद्द</Badge>;
-  if (status === "partial") return <Badge tone="warning">उधारी बाकी</Badge>;
-  return <Badge tone="success">पूरा भुगतान</Badge>;
+  const t = useT().badge;
+  if (status === "cancelled") return <Badge tone="muted">{t.cancelled}</Badge>;
+  if (status === "partial") return <Badge tone="warning">{t.partial}</Badge>;
+  return <Badge tone="success">{t.paid}</Badge>;
 }
 
 export function MethodBadge({ method }: { method: string }) {
+  const t = useT().badge;
   if (method === "upi") return <Badge tone="info">UPI</Badge>;
-  if (method === "credit") return <Badge tone="danger">उधारी</Badge>;
-  return <Badge tone="success">नकद</Badge>;
+  if (method === "credit") return <Badge tone="danger">{t.credit}</Badge>;
+  return <Badge tone="success">{t.cash}</Badge>;
 }
