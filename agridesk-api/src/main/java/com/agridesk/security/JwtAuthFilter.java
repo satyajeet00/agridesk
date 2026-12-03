@@ -1,5 +1,7 @@
 package com.agridesk.security;
 
+import com.agridesk.repository.UserRepository;
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -15,12 +17,18 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Locale;
 
+/**
+ * Authenticates "Authorization: Bearer <jwt>". The token is parsed once, and the
+ * user must still exist, so removing a staff member revokes their access at once.
+ */
 @Component
 @RequiredArgsConstructor
 public class JwtAuthFilter extends OncePerRequestFilter {
 
     private final JwtUtil jwtUtil;
+    private final UserRepository userRepository;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -28,23 +36,20 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                                     FilterChain chain) throws ServletException, IOException {
         String header = request.getHeader("Authorization");
         if (header != null && header.startsWith("Bearer ")) {
-            String token = header.substring(7);
             try {
-                String userId = jwtUtil.getUserId(token);
-                String email = jwtUtil.getEmail(token);
-                String dealerId = jwtUtil.getDealerId(token);
-                String role = jwtUtil.getRole(token);
-
-                AuthPrincipal principal = new AuthPrincipal(userId, email, dealerId, role);
-                UsernamePasswordAuthenticationToken authentication =
-                        new UsernamePasswordAuthenticationToken(
-                                principal,
-                                null,
-                                List.of(new SimpleGrantedAuthority("ROLE_" + role.toUpperCase()))
-                        );
-                authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                SecurityContextHolder.getContext().setAuthentication(authentication);
-            } catch (JwtException ignored) {
+                Claims c = jwtUtil.parseToken(header.substring(7));
+                String userId = c.get("userId", String.class);
+                String dealerId = c.get("dealerId", String.class);
+                String role = c.get("role", String.class);
+                if (userId != null && dealerId != null && role != null && userRepository.existsById(userId)) {
+                    AuthPrincipal principal = new AuthPrincipal(userId, c.getSubject(), dealerId, role);
+                    var auth = new UsernamePasswordAuthenticationToken(
+                            principal, null,
+                            List.of(new SimpleGrantedAuthority("ROLE_" + role.toUpperCase(Locale.ROOT))));
+                    auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                    SecurityContextHolder.getContext().setAuthentication(auth);
+                }
+            } catch (JwtException | IllegalArgumentException ignored) {
                 SecurityContextHolder.clearContext();
             }
         }

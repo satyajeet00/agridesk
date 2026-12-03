@@ -4,11 +4,11 @@
 # shop, not an empty schema.
 #
 # Run:
-#   1. Start the backend:    cd c:\trial\agridesk-api ; mvn spring-boot:run
+#   1. Start the backend:    cd agridesk-api ; mvn spring-boot:run
 #   2. (optional fresh DB)   Stop backend, delete agridesk-api\data\, restart
-#   3. Run this script:      pwsh -File c:\trial\docs\seed-demo.ps1
+#   3. Run this script:      pwsh -File docs/seed-demo.ps1
 #   4. Open the frontend at  http://127.0.0.1:5501
-#   5. Log in with:          demo@agridesk.in  /  demo123
+#   5. Log in with:          demo@agridesk.in  /  demo1234
 #
 # The script is idempotent in the "signup-or-login" sense: if the demo dealer
 # already exists it logs in instead of failing. But farmers/products/bills are
@@ -18,7 +18,7 @@
 param(
     [string]$BaseUrl       = "http://127.0.0.1:8080",
     [string]$DealerEmail   = "demo@agridesk.in",
-    [string]$DealerPassword = "demo123"
+    [string]$DealerPassword = "demo1234"
 )
 
 $ErrorActionPreference = "Continue"
@@ -51,6 +51,8 @@ function Invoke-Api {
         Headers = $headers
         UseBasicParsing = $true
     }
+    # PowerShell 7+: return non-2xx responses instead of throwing.
+    if ($PSVersionTable.PSVersion.Major -ge 7) { $params["SkipHttpErrorCheck"] = $true }
     if ($null -ne $Body) {
         # Encode JSON body as UTF-8 bytes explicitly so Hindi text survives the
         # PS 5.1 Invoke-WebRequest pipeline (otherwise it defaults to ISO-8859-1).
@@ -105,7 +107,7 @@ Write-Host "Dealer: $DealerEmail / $DealerPassword" -ForegroundColor Yellow
 $health = Invoke-Api -Method Get -Path "/api/auth/me"
 if ($health.Status -eq 0) {
     Write-Err "Backend at $BaseUrl is not reachable."
-    Write-Err "Start it with:  cd c:\trial\agridesk-api ; mvn spring-boot:run"
+    Write-Err "Start it with:  cd agridesk-api ; mvn spring-boot:run"
     exit 2
 }
 Write-Ok "Backend reachable."

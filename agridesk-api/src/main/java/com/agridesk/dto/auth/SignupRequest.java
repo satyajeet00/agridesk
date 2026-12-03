@@ -1,14 +1,12 @@
 package com.agridesk.dto.auth;
 
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 
 public record SignupRequest(
-        @NotBlank String shopName,
-        @NotBlank String ownerName,
+        @NotBlank @Size(max = 120) String shopName,
+        @NotBlank @Size(max = 120) String ownerName,
         @NotBlank String phone,
-        @Email String email,
-        @NotBlank @Size(min = 6) String password,
-        String language
+        @NotBlank @Email @Size(max = 254) String email,
+        @NotBlank @Size(min = 8, max = 72) String password,
+        @Pattern(regexp = "hi|en") String language
 ) {}

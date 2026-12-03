@@ -13,7 +13,13 @@ public interface StockBatchRepository extends JpaRepository<StockBatch, String> 
 
     Optional<StockBatch> findByIdAndProduct_Dealer_Id(String id, String dealerId);
 
-    @Query("SELECT b FROM StockBatch b WHERE b.product.dealer.id = :dealerId " +
+    /** Sellable batches for FIFO picking: non-expired, in stock, earliest expiry first (no-expiry last), then oldest. */
+    @Query("SELECT b FROM StockBatch b WHERE b.product.id = :productId AND b.quantity > 0 " +
+           "AND (b.expiryDate IS NULL OR b.expiryDate > :now) " +
+           "ORDER BY CASE WHEN b.expiryDate IS NULL THEN 1 ELSE 0 END, b.expiryDate ASC, b.createdAt ASC")
+    List<StockBatch> findSellable(@Param("productId") String productId, @Param("now") Instant now);
+
+    @Query("SELECT b FROM StockBatch b JOIN FETCH b.product p WHERE p.dealer.id = :dealerId " +
            "AND b.expiryDate IS NOT NULL AND b.expiryDate >= :now AND b.expiryDate <= :threshold " +
            "AND b.quantity > 0 ORDER BY b.expiryDate ASC")
     List<StockBatch> findExpiring(@Param("dealerId") String dealerId,

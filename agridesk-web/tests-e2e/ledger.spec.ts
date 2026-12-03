@@ -5,7 +5,7 @@ async function createFarmerViaUi(page: import("@playwright/test").Page, name: st
   await page.goto("/dashboard/farmers");
   await page.getByRole("button", { name: /किसान जोड़ें|पहला किसान जोड़ें/ }).first().click();
   await page.getByPlaceholder("किसान का नाम").fill(name);
-  await page.getByPlaceholder("+91...").fill(phone);
+  await page.getByPlaceholder("98765 43210").fill(phone);
   await page.getByRole("button", { name: /^जोड़ें$/ }).click();
   await expect(page.getByText("किसान जोड़ दिया गया")).toBeVisible();
 }

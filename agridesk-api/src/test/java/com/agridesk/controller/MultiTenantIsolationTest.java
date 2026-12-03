@@ -23,7 +23,7 @@ class MultiTenantIsolationTest extends AbstractIntegrationTest {
         mockMvc.perform(post("/api/farmers")
                         .header("Authorization", dealerA.bearer())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(helpers.toJson(Map.of("name", "SecretFarmer", "phone", "1"))))
+                        .content(helpers.toJson(Map.of("name", "SecretFarmer", "phone", "9800000001"))))
                 .andExpect(status().isOk());
 
         MvcResult res = mockMvc.perform(get("/api/farmers")
@@ -63,7 +63,7 @@ class MultiTenantIsolationTest extends AbstractIntegrationTest {
         MvcResult fr = mockMvc.perform(post("/api/farmers")
                         .header("Authorization", dealerA.bearer())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(helpers.toJson(Map.of("name", "Locked", "phone", "1"))))
+                        .content(helpers.toJson(Map.of("name", "Locked", "phone", "9800000001"))))
                 .andReturn();
         String farmerId = helpers.tree(fr.getResponse().getContentAsString()).get("id").asText();
 
@@ -86,16 +86,22 @@ class MultiTenantIsolationTest extends AbstractIntegrationTest {
         MvcResult fr = mockMvc.perform(post("/api/farmers")
                         .header("Authorization", dealerA.bearer())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(helpers.toJson(Map.of("name", "F", "phone", "1"))))
+                        .content(helpers.toJson(Map.of("name", "F", "phone", "9800000001"))))
                 .andReturn();
         String farmerId = helpers.tree(fr.getResponse().getContentAsString()).get("id").asText();
 
         MvcResult pr = mockMvc.perform(post("/api/products")
                         .header("Authorization", dealerA.bearer())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(helpers.toJson(Map.of("name", "P", "category", "f", "gstRate", 0.0))))
+                        .content(helpers.toJson(Map.of("name", "P", "category", "fertilizer", "gstRate", 0.0))))
                 .andReturn();
         String productId = helpers.tree(pr.getResponse().getContentAsString()).get("id").asText();
+
+        mockMvc.perform(post("/api/stock")
+                        .header("Authorization", dealerA.bearer())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(helpers.toJson(Map.of("productId", productId, "quantity", 10.0, "costPrice", 50.0, "sellingPrice", 500.0))))
+                .andExpect(status().isOk());
 
         MvcResult br = mockMvc.perform(post("/api/bills")
                         .header("Authorization", dealerA.bearer())
@@ -122,7 +128,7 @@ class MultiTenantIsolationTest extends AbstractIntegrationTest {
         mockMvc.perform(post("/api/farmers")
                         .header("Authorization", dealerA.bearer())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(helpers.toJson(Map.of("name", "F", "phone", "1"))))
+                        .content(helpers.toJson(Map.of("name", "F", "phone", "9800000001"))))
                 .andExpect(status().isOk());
 
         MvcResult dashB = mockMvc.perform(get("/api/dashboard")

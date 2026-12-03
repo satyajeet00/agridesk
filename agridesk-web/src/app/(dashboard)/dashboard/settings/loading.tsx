@@ -8,7 +8,7 @@ export default function SettingsLoading() {
         <Skeleton className="h-8 w-24" />
         <Skeleton className="h-4 w-40 mt-2" />
       </div>
-      <Card className="border-gray-200 shadow-sm">
+      <Card className="shadow-sm">
         <CardHeader className="pb-3">
           <Skeleton className="h-5 w-40" />
         </CardHeader>
@@ -22,7 +22,7 @@ export default function SettingsLoading() {
           <Skeleton className="h-10 w-28" />
         </CardContent>
       </Card>
-      <Card className="border-gray-200 shadow-sm">
+      <Card className="shadow-sm">
         <CardHeader className="pb-3">
           <Skeleton className="h-5 w-32" />
         </CardHeader>

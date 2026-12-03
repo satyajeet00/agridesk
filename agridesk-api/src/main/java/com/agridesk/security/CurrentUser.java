@@ -12,7 +12,7 @@ public final class CurrentUser {
     public static AuthPrincipal get() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || !(auth.getPrincipal() instanceof AuthPrincipal p)) {
-            throw new ResponseStatusException(UNAUTHORIZED, "Not authenticated");
+            throw new ResponseStatusException(UNAUTHORIZED, "unauthorized");
         }
         return p;
     }

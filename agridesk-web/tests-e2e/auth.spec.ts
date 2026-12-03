@@ -10,9 +10,9 @@ test.describe("Auth UI", () => {
 
     await page.getByPlaceholder("श्री कृषि सेवा केंद्र").fill("UI Test Krishi");
     await page.getByPlaceholder("राजेश कुमार").fill("UI Tester");
-    await page.getByPlaceholder("+91 98765 43210").fill("9999900001");
+    await page.getByPlaceholder("98765 43210").fill("9999900001");
     await page.getByPlaceholder("you@example.com").fill(email);
-    await page.getByPlaceholder("कम से कम 6 अक्षर").fill("secret123");
+    await page.getByPlaceholder("कम से कम 8 अक्षर").fill("secret123");
 
     await page.getByRole("button", { name: /अकाउंट बनाएं/ }).click();
 
@@ -28,9 +28,9 @@ test.describe("Auth UI", () => {
     await page.goto("/signup");
     await page.getByPlaceholder("श्री कृषि सेवा केंद्र").fill("Other Shop");
     await page.getByPlaceholder("राजेश कुमार").fill("Other");
-    await page.getByPlaceholder("+91 98765 43210").fill("9999900002");
+    await page.getByPlaceholder("98765 43210").fill("9999900002");
     await page.getByPlaceholder("you@example.com").fill(email);
-    await page.getByPlaceholder("कम से कम 6 अक्षर").fill("secret123");
+    await page.getByPlaceholder("कम से कम 8 अक्षर").fill("secret123");
     await page.getByRole("button", { name: /अकाउंट बनाएं/ }).click();
 
     // toast contains "यह ईमेल पहले से रजिस्टर्ड है"

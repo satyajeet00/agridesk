@@ -13,7 +13,7 @@ export default function InventoryLoading() {
       </div>
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="rounded-xl border border-gray-200 bg-white shadow-sm p-6 space-y-4">
+          <div key={i} className="rounded-xl border bg-card shadow-sm p-6 space-y-4">
             <div className="flex items-center gap-2">
               <Skeleton className="h-9 w-9 rounded-lg" />
               <div className="space-y-1">

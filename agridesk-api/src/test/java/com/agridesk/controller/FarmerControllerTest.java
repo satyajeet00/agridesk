@@ -64,13 +64,13 @@ class FarmerControllerTest extends AbstractIntegrationTest {
         Dealer d = dealerRepository.findById(dealer.dealerId()).orElseThrow();
 
         farmerRepository.save(Farmer.builder()
-                .name("LowDebtor").phone("1").outstandingBalance(100.0)
+                .name("LowDebtor").phone("9800000001").outstandingBalance(java.math.BigDecimal.valueOf(100.0))
                 .dealer(d).build());
         farmerRepository.save(Farmer.builder()
-                .name("HighDebtor").phone("2").outstandingBalance(5000.0)
+                .name("HighDebtor").phone("9800000002").outstandingBalance(java.math.BigDecimal.valueOf(5000.0))
                 .dealer(d).build());
         farmerRepository.save(Farmer.builder()
-                .name("MidDebtor").phone("3").outstandingBalance(1000.0)
+                .name("MidDebtor").phone("9800000003").outstandingBalance(java.math.BigDecimal.valueOf(1000.0))
                 .dealer(d).build());
 
         MvcResult result = mockMvc.perform(get("/api/farmers")
@@ -88,7 +88,7 @@ class FarmerControllerTest extends AbstractIntegrationTest {
     @Test
     void update_persistsChanges() throws Exception {
         var dealer = helpers.createDealer("Shop", "fupd");
-        Map<String, Object> create = Map.of("name", "Old", "phone", "1");
+        Map<String, Object> create = Map.of("name", "Old", "phone", "9800000001");
         MvcResult created = mockMvc.perform(post("/api/farmers")
                         .header("Authorization", dealer.bearer())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -98,7 +98,7 @@ class FarmerControllerTest extends AbstractIntegrationTest {
 
         Map<String, Object> update = Map.of(
                 "name", "New",
-                "phone", "2",
+                "phone", "9800000002",
                 "village", "Newville",
                 "crops", "rice");
         mockMvc.perform(put("/api/farmers/" + id)
@@ -113,7 +113,7 @@ class FarmerControllerTest extends AbstractIntegrationTest {
     @Test
     void delete_removesFarmer() throws Exception {
         var dealer = helpers.createDealer("Shop", "fdel");
-        Map<String, Object> create = Map.of("name", "ToDelete", "phone", "1");
+        Map<String, Object> create = Map.of("name", "ToDelete", "phone", "9800000001");
         MvcResult created = mockMvc.perform(post("/api/farmers")
                         .header("Authorization", dealer.bearer())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -141,14 +141,14 @@ class FarmerControllerTest extends AbstractIntegrationTest {
         MvcResult created = mockMvc.perform(post("/api/farmers")
                         .header("Authorization", dealerA.bearer())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(helpers.toJson(Map.of("name", "AsFarmer", "phone", "1"))))
+                        .content(helpers.toJson(Map.of("name", "AsFarmer", "phone", "9800000001"))))
                 .andReturn();
         String id = helpers.tree(created.getResponse().getContentAsString()).get("id").asText();
 
         mockMvc.perform(put("/api/farmers/" + id)
                         .header("Authorization", dealerB.bearer())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(helpers.toJson(Map.of("name", "Hacked", "phone", "2"))))
+                        .content(helpers.toJson(Map.of("name", "Hacked", "phone", "9800000002"))))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.error").value("farmer_not_found"));
     }

@@ -1,5 +1,7 @@
 package com.agridesk.service;
 
+import com.agridesk.common.ApiException;
+import com.agridesk.common.Money;
 import com.agridesk.dto.ledger.LedgerEntryRequest;
 import com.agridesk.dto.ledger.LedgerEntryResponse;
 import com.agridesk.entity.CreditEntry;
@@ -11,8 +13,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 
@@ -22,11 +24,12 @@ public class LedgerService {
 
     private final CreditEntryRepository creditEntryRepository;
     private final FarmerRepository farmerRepository;
+    private final FarmerBalance farmerBalance;
 
-    // Far-future sentinel used in lieu of null upper bound. Picked well past any
-    // realistic agri-input business horizon so it functions as "no upper limit".
+    // Far-future sentinel instead of a null upper bound (see CreditEntryRepository).
     private static final Instant FAR_FUTURE = Instant.parse("9999-12-31T23:59:59Z");
 
+    @Transactional(readOnly = true)
     public List<LedgerEntryResponse> list(Instant from, Instant to) {
         Instant lo = (from != null) ? from : Instant.EPOCH;
         Instant hi = (to != null) ? to : FAR_FUTURE;
@@ -39,6 +42,7 @@ public class LedgerService {
         return addEntry(req, "credit");
     }
 
+    /** Payments larger than the balance are allowed: the excess is an advance (negative balance). */
     @Transactional
     public LedgerEntryResponse addPayment(LedgerEntryRequest req) {
         return addEntry(req, "payment");
@@ -46,35 +50,31 @@ public class LedgerService {
 
     private LedgerEntryResponse addEntry(LedgerEntryRequest req, String type) {
         Farmer farmer = farmerRepository.findByIdAndDealer_Id(req.farmerId(), CurrentUser.dealerId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "farmer_not_found"));
-
-        CreditEntry entry = CreditEntry.builder()
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "farmer_not_found"));
+        BigDecimal amount = Money.rupees(req.amount());
+        CreditEntry entry = creditEntryRepository.save(CreditEntry.builder()
                 .type(type)
-                .amount(req.amount())
-                .note(req.note())
+                .amount(amount)
+                .note(FarmerService.blankToNull(req.note()))
                 .farmer(farmer)
                 .date(Instant.now())
-                .build();
-        entry = creditEntryRepository.save(entry);
-
-        double delta = "credit".equals(type) ? req.amount() : -req.amount();
-        farmer.setOutstandingBalance(farmer.getOutstandingBalance() + delta);
-        farmerRepository.save(farmer);
-
+                .build());
+        BigDecimal delta = "credit".equals(type) ? amount : amount.negate();
+        farmerBalance.adjust(farmer, delta);
         return LedgerEntryResponse.from(entry);
     }
 
+    /** Manual entries only. A bill's udhari is removed by cancelling the bill. */
     @Transactional
     public void delete(String id) {
         CreditEntry entry = creditEntryRepository.findByIdAndFarmer_Dealer_Id(id, CurrentUser.dealerId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "entry_not_found"));
-
-        // Reverse the balance effect when deleting
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "entry_not_found"));
+        if (entry.getBill() != null) {
+            throw new ApiException(HttpStatus.CONFLICT, "entry_linked_to_bill");
+        }
         Farmer farmer = entry.getFarmer();
-        double delta = "credit".equals(entry.getType()) ? -entry.getAmount() : entry.getAmount();
-        farmer.setOutstandingBalance(farmer.getOutstandingBalance() + delta);
-        farmerRepository.save(farmer);
-
+        BigDecimal delta = "credit".equals(entry.getType()) ? entry.getAmount().negate() : entry.getAmount();
+        farmerBalance.adjust(farmer, delta);
         creditEntryRepository.delete(entry);
     }
 }

@@ -23,7 +23,7 @@ Thumbs.db
 *.jks
 .razorpay-secrets
 secrets.yml
-application-prod.yml
+# application-prod.yml is tracked on purpose: it holds no secrets, only ${ENV} references.
 application-local.yml
 
 # --- Java / Maven (agridesk-api) -----------------------------------------
@@ -85,3 +85,6 @@ mvn-*.log
 
 # --- Lock files: keep them -----------------------------------------------
 # Do NOT ignore package-lock.json, yarn.lock, pnpm-lock.yaml — those are tracked.
+
+# Python bytecode (docs/deep-validation.py)
+__pycache__/

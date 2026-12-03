@@ -2,6 +2,7 @@ package com.agridesk.dto.farmer;
 
 import com.agridesk.entity.Farmer;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 
 public record FarmerResponse(
@@ -10,7 +11,7 @@ public record FarmerResponse(
         String phone,
         String village,
         String crops,
-        Double outstandingBalance,
+        BigDecimal outstandingBalance,
         Instant createdAt
 ) {
     public static FarmerResponse from(Farmer f) {

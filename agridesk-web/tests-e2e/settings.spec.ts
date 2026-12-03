@@ -55,7 +55,7 @@ test.describe("Settings UI", () => {
 
     // Owner is always listed
     await expect(page.getByText("UI Tester")).toBeVisible();
-    await expect(page.getByText(/मालिक/)).toBeVisible();
+    await expect(page.getByText("मालिक", { exact: true })).toBeVisible();
 
     await page.getByRole("button", { name: /^स्टाफ जोड़ें$/ }).first().click();
     const dlg = page.getByRole("dialog");

@@ -44,6 +44,14 @@ public class Dealer {
 
     private Instant trialEndsAt;
 
+    /** End of the paid period; extended by 30 days on each verified payment. */
+    private Instant paidUntil;
+
+    /** Next per-dealer bill serial. Incremented under a row lock. */
+    @Column(nullable = false)
+    @Builder.Default
+    private Long nextBillSeq = 1L;
+
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 

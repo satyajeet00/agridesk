@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.UuidGenerator;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,9 +34,13 @@ public class Product {
 
     private String hsnCode;
 
-    @Column(nullable = false)
+    @Column(nullable = false, precision = 5, scale = 2)
     @Builder.Default
-    private Double gstRate = 0.0;
+    private BigDecimal gstRate = BigDecimal.ZERO;
+
+    /** Alert when total stock falls to or below this. Null = only alert at zero. */
+    @Column(precision = 12, scale = 3)
+    private BigDecimal lowStockThreshold;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "dealer_id", nullable = false)

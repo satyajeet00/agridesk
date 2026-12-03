@@ -33,7 +33,7 @@ class BillControllerTest extends AbstractIntegrationTest {
         MvcResult fr = mockMvc.perform(post("/api/farmers")
                         .header("Authorization", dealer.bearer())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(helpers.toJson(Map.of("name", "F", "phone", "1"))))
+                        .content(helpers.toJson(Map.of("name", "F", "phone", "9800000001"))))
                 .andReturn();
         String farmerId = helpers.tree(fr.getResponse().getContentAsString()).get("id").asText();
 
@@ -115,7 +115,7 @@ class BillControllerTest extends AbstractIntegrationTest {
 
         // stock batch decremented from 100 to 98
         var batch = stockBatchRepository.findById(ctx.batchId()).orElseThrow();
-        assertThat(batch.getQuantity()).isEqualTo(98.0);
+        assertThat(batch.getQuantity()).isEqualByComparingTo("98");
     }
 
     @Test

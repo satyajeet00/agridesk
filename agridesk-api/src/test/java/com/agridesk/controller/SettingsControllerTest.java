@@ -47,7 +47,7 @@ class SettingsControllerTest extends AbstractIntegrationTest {
         Map<String, Object> body = Map.of(
                 "name", "Staff1",
                 "email", "staff-" + System.nanoTime() + "@test.com",
-                "password", "secret123");
+                "password", "secret1234");
 
         mockMvc.perform(post("/api/settings/staff")
                         .header("Authorization", dealer.bearer())
@@ -63,7 +63,7 @@ class SettingsControllerTest extends AbstractIntegrationTest {
         var dealer = helpers.createDealer("Shop", "sdup");
         String email = "staff-" + System.nanoTime() + "@test.com";
         Map<String, Object> body = Map.of(
-                "name", "Staff1", "email", email, "password", "secret123");
+                "name", "Staff1", "email", email, "password", "secret1234");
 
         mockMvc.perform(post("/api/settings/staff")
                         .header("Authorization", dealer.bearer())
@@ -85,7 +85,7 @@ class SettingsControllerTest extends AbstractIntegrationTest {
         Map<String, Object> body = Map.of(
                 "name", "Staff1",
                 "email", "staff-" + System.nanoTime() + "@test.com",
-                "password", "secret123");
+                "password", "secret1234");
 
         MvcResult res = mockMvc.perform(post("/api/settings/staff")
                         .header("Authorization", dealer.bearer())
@@ -110,14 +110,14 @@ class SettingsControllerTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void removeStaff_fromOtherDealer_returns403() throws Exception {
+    void removeStaff_fromOtherDealer_returns404_withoutLeakingExistence() throws Exception {
         var dealerA = helpers.createDealer("ShopA", "sxa");
         var dealerB = helpers.createDealer("ShopB", "sxb");
 
         Map<String, Object> body = Map.of(
                 "name", "StaffA",
                 "email", "staffA-" + System.nanoTime() + "@test.com",
-                "password", "secret123");
+                "password", "secret1234");
         MvcResult res = mockMvc.perform(post("/api/settings/staff")
                         .header("Authorization", dealerA.bearer())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -127,8 +127,8 @@ class SettingsControllerTest extends AbstractIntegrationTest {
 
         mockMvc.perform(delete("/api/settings/staff/" + staffId)
                         .header("Authorization", dealerB.bearer()))
-                .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.error").value("not_allowed"));
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("user_not_found"));
     }
 
     @Test
@@ -142,7 +142,7 @@ class SettingsControllerTest extends AbstractIntegrationTest {
                         .content(helpers.toJson(Map.of(
                                 "name", "StaffA",
                                 "email", "staffAlst-" + System.nanoTime() + "@test.com",
-                                "password", "secret123"))))
+                                "password", "secret1234"))))
                 .andExpect(status().isOk());
 
         MvcResult res = mockMvc.perform(get("/api/settings/staff")

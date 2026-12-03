@@ -172,7 +172,7 @@ class InventoryControllerTest extends AbstractIntegrationTest {
         String id = helpers.tree(res.getResponse().getContentAsString()).get("id").asText();
         // Set qty to 0 directly to verify the expiring query excludes zero-qty batches
         stockBatchRepository.findById(id).ifPresent(b -> {
-            b.setQuantity(0.0);
+            b.setQuantity(java.math.BigDecimal.ZERO);
             stockBatchRepository.save(b);
         });
     }

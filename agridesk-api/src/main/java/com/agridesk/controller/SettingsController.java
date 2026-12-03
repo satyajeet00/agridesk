@@ -5,6 +5,7 @@ import com.agridesk.service.SettingsService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,6 +24,7 @@ public class SettingsController {
     }
 
     @PutMapping("/dealer")
+    @PreAuthorize("hasRole('OWNER')")
     public DealerResponse updateDealer(@Valid @RequestBody DealerUpdateRequest req) {
         return settingsService.updateDealer(req);
     }
@@ -33,11 +35,13 @@ public class SettingsController {
     }
 
     @PostMapping("/staff")
+    @PreAuthorize("hasRole('OWNER')")
     public StaffResponse addStaff(@Valid @RequestBody StaffRequest req) {
         return settingsService.addStaff(req);
     }
 
     @DeleteMapping("/staff/{id}")
+    @PreAuthorize("hasRole('OWNER')")
     public void removeStaff(@PathVariable String id) {
         settingsService.removeStaff(id);
     }

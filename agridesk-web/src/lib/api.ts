@@ -43,12 +43,18 @@ async function request<T>(
     if (token) headers["Authorization"] = `Bearer ${token}`;
   }
 
-  const res = await fetch(url, {
-    method,
-    headers,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-    cache: "no-store",
-  });
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      cache: "no-store",
+      signal: AbortSignal.timeout(20000),
+    });
+  } catch {
+    throw new ApiError(0, null, "network_error");
+  }
 
   if (res.status === 204) return undefined as T;
 
@@ -63,10 +69,13 @@ async function request<T>(
   }
 
   if (!res.ok) {
-    if (res.status === 401) {
+    if (res.status === 402 && typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("agridesk:subscription-expired"));
+    }
+    if (res.status === 401 && auth) {
       clearSession();
       if (typeof window !== "undefined" && !window.location.pathname.startsWith("/login")) {
-        window.location.href = "/login";
+        window.location.replace("/login"); // full reload drops all in-memory data
       }
     }
     throw new ApiError(res.status, parsed, (parsed as { error?: string })?.error || res.statusText);
@@ -113,7 +122,19 @@ export type Product = {
   unit: string;
   hsnCode: string | null;
   gstRate: number;
+  lowStockThreshold: number | null;
+  totalQuantity: number;
+  lowStock: boolean;
   stockBatches: StockBatch[];
+};
+
+export type ProductInput = {
+  name: string;
+  category: string;
+  unit?: string;
+  hsnCode?: string;
+  gstRate?: number;
+  lowStockThreshold?: number | null;
 };
 
 export type LedgerEntry = {
@@ -122,6 +143,7 @@ export type LedgerEntry = {
   amount: number;
   note: string | null;
   billId: string | null;
+  billNo: string | null;
   farmerId: string;
   farmerName: string;
   farmerPhone: string;
@@ -132,26 +154,67 @@ export type BillItem = {
   id: string;
   quantity: number;
   unitPrice: number;
+  /** taxable value (GST exclusive) */
   total: number;
+  gstRate: number;
+  gstAmount: number;
+  hsnCode: string | null;
   productId: string;
   productName: string;
+  unit: string;
   batchId: string | null;
+  batchNo: string | null;
 };
+
+export type BillStatus = "paid" | "partial" | "cancelled";
 
 export type Bill = {
   id: string;
   billNo: string;
+  subtotal: number;
+  gstAmount: number;
+  cgstAmount: number;
+  sgstAmount: number;
   totalAmount: number;
   paidAmount: number;
   creditAmount: number;
-  gstAmount: number;
-  method: string;
-  status: string;
+  method: "cash" | "upi" | "credit";
+  status: BillStatus;
   farmerId: string;
   farmerName: string;
   farmerPhone: string;
+  farmerVillage: string | null;
   items: BillItem[];
   createdAt: string;
+  cancelledAt: string | null;
+};
+
+export type StatementLine = {
+  id: string;
+  type: "credit" | "payment";
+  amount: number;
+  note: string | null;
+  billId: string | null;
+  billNo: string | null;
+  date: string;
+  balanceAfter: number;
+};
+
+export type FarmerStatement = {
+  farmer: Farmer;
+  totalCredit: number;
+  totalPayment: number;
+  entries: StatementLine[];
+};
+
+export type ExpiringBatch = {
+  id: string;
+  batchNo: string | null;
+  expiryDate: string;
+  quantity: number;
+  productId: string;
+  productName: string;
+  unit: string;
 };
 
 export type Dealer = {
@@ -165,6 +228,9 @@ export type Dealer = {
   language: string;
   plan: string;
   trialEndsAt: string | null;
+  paidUntil: string | null;
+  subscriptionStatus: "trial" | "active" | "expired";
+  daysLeft: number;
 };
 
 export type Staff = {
@@ -181,6 +247,7 @@ export type DashboardData = {
   todaySales: number;
   monthSales: number;
   expiringStock: number;
+  lowStock: number;
   topDebtors: Farmer[];
   recentBills: Bill[];
 };
@@ -198,9 +265,13 @@ export const api = {
     }) => request<AuthResponse>("/api/auth/signup", { method: "POST", body, auth: false }),
     login: (body: { email: string; password: string }) =>
       request<AuthResponse>("/api/auth/login", { method: "POST", body, auth: false }),
+    changePassword: (body: { currentPassword: string; newPassword: string }) =>
+      request<{ success: boolean }>("/api/auth/password", { method: "PUT", body }),
   },
   farmers: {
     list: () => request<Farmer[]>("/api/farmers"),
+    get: (id: string) => request<Farmer>(`/api/farmers/${id}`),
+    statement: (id: string) => request<FarmerStatement>(`/api/farmers/${id}/statement`),
     create: (body: { name: string; phone: string; village?: string; crops?: string }) =>
       request<Farmer>("/api/farmers", { method: "POST", body }),
     update: (id: string, body: { name: string; phone: string; village?: string; crops?: string }) =>
@@ -218,13 +289,9 @@ export const api = {
   },
   products: {
     list: () => request<Product[]>("/api/products"),
-    create: (body: {
-      name: string;
-      category: string;
-      unit?: string;
-      hsnCode?: string;
-      gstRate?: number;
-    }) => request<Product>("/api/products", { method: "POST", body }),
+    create: (body: ProductInput) => request<Product>("/api/products", { method: "POST", body }),
+    update: (id: string, body: ProductInput) =>
+      request<Product>(`/api/products/${id}`, { method: "PUT", body }),
     delete: (id: string) => request<void>(`/api/products/${id}`, { method: "DELETE" }),
     addStock: (body: {
       productId: string;
@@ -235,17 +302,20 @@ export const api = {
       expiryDate?: string;
       supplierName?: string;
     }) => request<StockBatch>("/api/stock", { method: "POST", body }),
-    expiring: () => request<{ id: string; batchNo: string | null; expiryDate: string; quantity: number; productName: string }[]>("/api/stock/expiring"),
+    expiring: () => request<ExpiringBatch[]>("/api/stock/expiring"),
   },
   bills: {
     list: () => request<Bill[]>("/api/bills"),
+    get: (id: string) => request<Bill>(`/api/bills/${id}`),
+    /** paidAmount omitted = paid in full for cash/UPI, nothing paid for credit. */
     create: (body: {
       farmerId: string;
       items: { productId: string; batchId?: string; quantity: number; unitPrice: number }[];
       method?: string;
       paidAmount?: number;
     }) => request<Bill>("/api/bills", { method: "POST", body }),
-    delete: (id: string) => request<void>(`/api/bills/${id}`, { method: "DELETE" }),
+    /** Cancels (does not delete): restores stock and reverses the bill's udhari. */
+    cancel: (id: string) => request<Bill>(`/api/bills/${id}`, { method: "DELETE" }),
   },
   dashboard: {
     overview: () => request<DashboardData>("/api/dashboard"),
@@ -275,6 +345,6 @@ export const api = {
       razorpayOrderId: string;
       razorpayPaymentId: string;
       razorpaySignature: string;
-    }) => request<{ success: boolean }>("/api/payment/verify", { method: "POST", body }),
+    }) => request<{ success: boolean; paidUntil: string }>("/api/payment/verify", { method: "POST", body }),
   },
 };

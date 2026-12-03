@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.UuidGenerator;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,14 +24,14 @@ public class StockBatch {
 
     private String batchNo;
 
-    @Column(nullable = false)
-    private Double quantity;
+    @Column(nullable = false, precision = 12, scale = 3)
+    private BigDecimal quantity;
 
-    @Column(nullable = false)
-    private Double costPrice;
+    @Column(nullable = false, precision = 12, scale = 2)
+    private BigDecimal costPrice;
 
-    @Column(nullable = false)
-    private Double sellingPrice;
+    @Column(nullable = false, precision = 12, scale = 2)
+    private BigDecimal sellingPrice;
 
     private Instant expiryDate;
     private String supplierName;

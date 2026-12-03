@@ -1,31 +1,200 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Plus, Search, Pencil, Trash2, MapPin, Phone, Users, ChevronRight, MessageCircle } from "lucide-react";
+import { toast } from "sonner";
 import { api, type Farmer } from "@/lib/api";
-import { FarmersClient } from "./farmers-client";
+import { useLoad } from "@/lib/use-load";
+import { useDealer } from "@/lib/dealer-context";
+import { errorMessage } from "@/lib/errors";
+import { formatINR, initials } from "@/lib/format";
+import { openWhatsApp, reminderMessage } from "@/lib/whatsapp";
+import { Button } from "@/components/ui/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { DeleteConfirm } from "@/components/delete-confirm";
+import { PageHeader } from "@/components/page-header";
+import { EmptyState, ErrorState } from "@/components/states";
+import { Balance } from "@/components/money";
+import { FarmerFormDialog } from "./farmer-form";
 import FarmersLoading from "./loading";
 
 export default function FarmersPage() {
-  const [farmers, setFarmers] = useState<Farmer[] | null>(null);
+  const router = useRouter();
+  const { isOwner, shopName } = useDealer();
+  const { data: farmers, error, reload } = useLoad(() => api.farmers.list());
+  const [search, setSearch] = useState("");
+  const [formOpen, setFormOpen] = useState(false);
+  const [editFarmer, setEditFarmer] = useState<Farmer | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Farmer | null>(null);
 
-  const refresh = useCallback(async () => {
-    const f = await api.farmers.list();
-    setFarmers(f);
-  }, []);
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!farmers || !q) return farmers ?? [];
+    return farmers.filter(
+      (f) => f.name.toLowerCase().includes(q) || f.phone.includes(q) || (f.village ?? "").toLowerCase().includes(q)
+    );
+  }, [farmers, search]);
 
-  useEffect(() => {
-    refresh();
-  }, [refresh]);
-
+  if (error && !farmers) return <ErrorState error={error} onRetry={reload} />;
   if (!farmers) return <FarmersLoading />;
 
+  const totalUdhari = farmers.reduce((s, f) => s + Math.max(0, f.outstandingBalance), 0);
+
+  function openNew() {
+    setEditFarmer(null);
+    setFormOpen(true);
+  }
+
+  async function handleDelete() {
+    if (!deleteTarget) return;
+    try {
+      await api.farmers.delete(deleteTarget.id);
+      toast.success("किसान हटा दिया गया");
+      await reload();
+    } catch (e) {
+      toast.error(errorMessage(e, "हटाने में दिक्कत आई"));
+    }
+    setDeleteTarget(null);
+  }
+
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-green-950">किसान / Farmers</h1>
-        <p className="text-sm text-gray-500 mt-1">अपने सभी किसानों को यहाँ मैनेज करें।</p>
+    <div className="space-y-5">
+      <PageHeader
+        title="किसान / Farmers"
+        subtitle={`${farmers.length} किसान · कुल उधारी ${formatINR(totalUdhari)}`}
+        action={<Button onClick={openNew}><Plus className="h-4 w-4" /> किसान जोड़ें</Button>}
+      />
+
+      <div className="relative max-w-sm">
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+        <input
+          type="search"
+          aria-label="किसान खोजें"
+          placeholder="नाम, फ़ोन या गाँव से खोजें..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="h-10 w-full rounded-lg border border-input bg-card pl-9 pr-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        />
       </div>
-      <FarmersClient farmers={farmers} onRefresh={refresh} />
+
+      <div className="overflow-x-auto rounded-xl border bg-card shadow-sm">
+        <Table>
+          <TableHeader>
+            <TableRow className="bg-muted hover:bg-muted">
+              <TableHead>नाम / Name</TableHead>
+              <TableHead className="hidden sm:table-cell">फ़ोन / Phone</TableHead>
+              <TableHead className="hidden sm:table-cell">गाँव / Village</TableHead>
+              <TableHead className="hidden md:table-cell">फसल / Crops</TableHead>
+              <TableHead className="text-right">उधारी</TableHead>
+              <TableHead className="w-10 sm:w-28"><span className="sr-only">Actions</span></TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {filtered.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={6}>
+                  {search ? (
+                    <EmptyState icon={Search} title="कोई किसान नहीं मिला" hint="दूसरे शब्दों से खोजें" />
+                  ) : (
+                    <EmptyState
+                      icon={Users}
+                      title="अभी कोई किसान नहीं"
+                      hint="अपना पहला किसान जोड़ कर शुरू करें"
+                      action={<Button size="sm" onClick={openNew}><Plus className="h-4 w-4" /> पहला किसान जोड़ें</Button>}
+                    />
+                  )}
+                </TableCell>
+              </TableRow>
+            ) : (
+              filtered.map((f) => (
+                <TableRow
+                  key={f.id}
+                  className="cursor-pointer"
+                  onClick={() => router.push(`/dashboard/farmers/view?id=${f.id}`)}
+                >
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                      <div className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-accent-foreground sm:flex">
+                        {initials(f.name)}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="max-w-[10.5rem] truncate font-medium sm:max-w-[14rem]">{f.name}</p>
+                        <p className="truncate text-xs text-muted-foreground sm:hidden">{f.phone}{f.village ? ` · ${f.village}` : ""}</p>
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell className="hidden sm:table-cell">
+                    <span className="flex items-center gap-1.5 text-sm text-muted-foreground"><Phone className="h-3.5 w-3.5" aria-hidden />{f.phone}</span>
+                  </TableCell>
+                  <TableCell className="hidden sm:table-cell">
+                    {f.village ? (
+                      <span className="flex items-center gap-1.5 text-sm text-muted-foreground"><MapPin className="h-3.5 w-3.5" aria-hidden />{f.village}</span>
+                    ) : <span className="text-muted-foreground">—</span>}
+                  </TableCell>
+                  <TableCell className="hidden max-w-[12rem] truncate text-sm text-muted-foreground md:table-cell">{f.crops || "—"}</TableCell>
+                  <TableCell className="text-right"><Balance value={f.outstandingBalance} /></TableCell>
+                  <TableCell onClick={(e) => e.stopPropagation()}>
+                    <div className="flex items-center justify-end gap-0.5">
+                      {f.outstandingBalance > 0 && (
+                        <Tooltip>
+                          <TooltipTrigger
+                            aria-label="WhatsApp रिमाइंडर"
+                            className="rounded-lg p-2 text-whatsapp hover:bg-success-soft"
+                            onClick={() => openWhatsApp(f.phone, reminderMessage(f.name, f.outstandingBalance, shopName))}
+                          >
+                            <MessageCircle className="h-4 w-4" />
+                          </TooltipTrigger>
+                          <TooltipContent>WhatsApp रिमाइंडर</TooltipContent>
+                        </Tooltip>
+                      )}
+                      <Tooltip>
+                        <TooltipTrigger
+                          aria-label="संपादित करें"
+                          className="hidden rounded-lg p-2 text-muted-foreground hover:bg-accent hover:text-foreground sm:inline-flex"
+                          onClick={() => { setEditFarmer(f); setFormOpen(true); }}
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </TooltipTrigger>
+                        <TooltipContent>संपादित करें</TooltipContent>
+                      </Tooltip>
+                      {isOwner && (
+                        <Tooltip>
+                          <TooltipTrigger
+                            aria-label="हटाएं"
+                            className="hidden rounded-lg p-2 text-muted-foreground hover:bg-destructive-soft hover:text-destructive sm:inline-flex"
+                            onClick={() => setDeleteTarget(f)}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </TooltipTrigger>
+                          <TooltipContent>हटाएं</TooltipContent>
+                        </Tooltip>
+                      )}
+                      <ChevronRight className="h-4 w-4 text-muted-foreground" aria-hidden />
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </div>
+
+      <FarmerFormDialog
+        open={formOpen}
+        farmer={editFarmer}
+        onOpenChange={(o) => { setFormOpen(o); if (!o) setEditFarmer(null); }}
+        onSaved={reload}
+      />
+
+      <DeleteConfirm
+        open={!!deleteTarget}
+        onOpenChange={(open) => !open && setDeleteTarget(null)}
+        onConfirm={handleDelete}
+        title={`"${deleteTarget?.name}" को हटाएं?`}
+        description="सिर्फ़ वे किसान हटाए जा सकते हैं जिनका कोई बिल या उधारी रिकॉर्ड नहीं है। हिसाब वाले किसान सुरक्षित रहते हैं।"
+      />
     </div>
   );
 }

@@ -1,0 +1,41 @@
+# Render Blueprint for the API + managed Postgres. The web app deploys to Vercel
+# (root directory: agridesk-web, env NEXT_PUBLIC_API_URL=https://<api host>).
+services:
+  - type: web
+    name: agridesk-api
+    runtime: docker
+    rootDir: agridesk-api
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    region: singapore
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: JWT_SECRET
+        generateValue: true
+      # The JDBC URL is built from these in application-prod.yml (no manual DATABASE_URL needed).
+      - key: DATABASE_HOST
+        fromDatabase: { name: agridesk-db, property: host }
+      - key: DATABASE_PORT
+        fromDatabase: { name: agridesk-db, property: port }
+      - key: DATABASE_NAME
+        fromDatabase: { name: agridesk-db, property: database }
+      - key: DATABASE_USERNAME
+        fromDatabase: { name: agridesk-db, property: user }
+      - key: DATABASE_PASSWORD
+        fromDatabase: { name: agridesk-db, property: password }
+      - key: CORS_ORIGINS
+        sync: false   # e.g. https://agridesk.in,https://www.agridesk.in (comma-separated, no trailing slash)
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+
+databases:
+  - name: agridesk-db
+    databaseName: agridesk
+    region: singapore
+    plan: basic-256mb

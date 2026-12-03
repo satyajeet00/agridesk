@@ -20,7 +20,7 @@ class LedgerControllerTest extends AbstractIntegrationTest {
         MvcResult res = mockMvc.perform(post("/api/farmers")
                         .header("Authorization", authHeader)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(helpers.toJson(Map.of("name", "F", "phone", "1"))))
+                        .content(helpers.toJson(Map.of("name", "F", "phone", "9800000001"))))
                 .andReturn();
         return helpers.tree(res.getResponse().getContentAsString()).get("id").asText();
     }

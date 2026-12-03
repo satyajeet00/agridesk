@@ -11,7 +11,7 @@ export default function FarmersLoading() {
         <Skeleton className="h-10 w-72" />
         <Skeleton className="h-10 w-36" />
       </div>
-      <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
+      <div className="rounded-xl border bg-card shadow-sm">
         <div className="p-4 space-y-4">
           {Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="flex items-center justify-between">

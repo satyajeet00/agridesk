@@ -35,11 +35,14 @@ WhatsApp reminders, two-tap workflows, ₹499/month flat.
 
 - **Farmer-level credit ledger** with running balances, payment history,
   and one-tap WhatsApp reminders.
-- **GST-compliant billing** with PDF generation and per-dealer sequential
-  bill numbers — atomic stock decrement + farmer-balance update in a single
-  transaction.
-- **Stock + expiry tracking** — fertilizers and pesticides go bad; the
-  dashboard surfaces batches expiring in the next 30 days.
+- **GST-compliant billing**: printable Tax Invoice (shop GSTIN, HSN, CGST/SGST),
+  gap-free per-dealer bill serials under a row lock, FIFO stock allocation that
+  refuses to oversell, and bills that are *cancelled* (stock and udhari restored),
+  never deleted.
+- **Farmer statement** with running balance, print/PDF and WhatsApp reminder.
+- **Stock + expiry tracking**: batches expiring in 30 days, per-product
+  low-stock thresholds, expired batches can't be sold.
+- **Owner / staff roles** enforced on the server; removed staff lose access at once.
 - **Hindi-first UI** with English toggle, designed for shop owners with
   no SaaS experience.
 - **Single ₹499/month flat plan**, 14-day free trial, Razorpay-billed.
@@ -96,18 +99,19 @@ with a tampered request body. See `docs/HLD.md` for the full system design.
 
 ## Tests — current numbers
 
-- **75 backend tests** (JUnit + MockMvc) covering controllers, validation,
-  multi-tenant isolation, and Spring Security behavior.
-- **24 Playwright UI tests** covering every button, form, dialog, toast,
-  and table interaction in the frontend.
+- **94 backend tests** (JUnit + MockMvc, running the real Flyway migrations) covering
+  controllers, money and stock rules, bill cancellation, roles, the subscription
+  gate, rate limits, the Razorpay webhook and multi-tenant isolation.
+- **25 Playwright UI tests** covering signup/login, farmers, ledger, billing
+  (create, detail, cancel), inventory, settings and staff, against a real backend.
 - **PowerShell e2e** (`docs/e2e-test.ps1`) for live-stack CORS preflight
   and real-network JWT round-trip.
-- **88.9 % line coverage** on the backend (JaCoCo, latest CI run — see the live badge above).
+- Backend line coverage: see the live badge above (JaCoCo, latest CI run).
 - All three suites are part of CI and gate merges to `main`.
 
 ```text
-Backend  : mvn -B verify                              # 75 tests, 88.9% coverage
-Frontend : npm run test:ui   (in agridesk-web/)       # 24 Playwright tests
+Backend  : mvn -B verify                              # 94 tests
+Frontend : npm run test:ui   (in agridesk-web/)       # 25 Playwright tests (incl. phone width)
 Live HTTP: pwsh -File docs/e2e-test.ps1               # against running stack
 ```
 
@@ -117,7 +121,7 @@ Live HTTP: pwsh -File docs/e2e-test.ps1               # against running stack
 
 | | URL | Login |
 |---|---|---|
-| Web app | [coming soon] | `demo@agridesk.in` / `demo123` |
+| Web app | [coming soon] | `demo@agridesk.in` / `demo1234` |
 | API docs | [coming soon]/api/docs | (use **Authorize** button with JWT) |
 | HLD document | [docs/HLD.md](docs/HLD.md) | |
 
@@ -175,7 +179,7 @@ pwsh -File docs/e2e-test.ps1
 │   │   ├── security/             JWT filter, CurrentUser, SecurityConfig
 │   │   └── config/               OpenApiConfig, GlobalExceptionHandler
 │   └── src/test/java/com/agridesk/
-│       └── controller/           75 JUnit + MockMvc tests
+│       └── controller/, security/  94 JUnit + MockMvc tests
 │
 ├── agridesk-web/                 Next.js 16 (App Router) + TypeScript
 │   ├── src/app/
@@ -183,7 +187,7 @@ pwsh -File docs/e2e-test.ps1
 │   │   └── (dashboard)/dashboard/  farmers, billing, inventory, ledger, settings
 │   ├── src/lib/                  api client, session, subscription helpers
 │   ├── src/components/           ui/ + dashboard/ + delete-confirm.tsx
-│   └── tests-e2e/                24 Playwright tests
+│   └── tests-e2e/                25 Playwright tests
 │
 ├── docs/
 │   ├── HLD.md                    Full High-Level Design (data model, sequences, test catalog)
@@ -215,7 +219,7 @@ pwsh -File docs/e2e-test.ps1
 | Phase | Trigger | Items |
 |---|---|---|
 | **Beta launch** | First 5 founding dealers on web | Onboard founding members at ₹299/mo for 6 months; collect activation, retention, and "would you pay ₹499" signals (see [HLD §16](docs/HLD.md#16-beta-launch-plan-and-founding-member-pricing)) |
-| **Production deploy** | 5 active founders, no critical bugs | Flyway migrations, Spring prod profile, Render + Vercel + managed Postgres, Razorpay webhook, custom domain |
+| **Production deploy** | 5 active founders, no critical bugs | Done in code: Flyway, prod profile, Dockerfile + `render.yaml`, Razorpay webhook, health check. Left: create the Render/Vercel/Postgres projects, set env vars from the `.env.example` files, enable DB backups, custom domain |
 | **Android via Capacitor** | 10+ paying dealers on web | Static-export Next.js, Capacitor Android wrap, Play Store listing — keeps a single codebase between web + APK |
 | **Reliability** | 50+ paying dealers | Sentry, structured logging, `/actuator/health` wired to uptime monitor, daily DB backup verification |
 | **v1.1 features** | 100+ paying dealers | Gross-profit tracking (data already in `StockBatch.costPrice`), expense module, refresh tokens, soft deletes + audit log |

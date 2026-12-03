@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.UuidGenerator;
 
+import java.math.BigDecimal;
+
 @Entity
 @Table(name = "bill_items")
 @Getter
@@ -17,14 +19,27 @@ public class BillItem {
     @UuidGenerator
     private String id;
 
-    @Column(nullable = false)
-    private Double quantity;
+    @Column(nullable = false, precision = 12, scale = 3)
+    private BigDecimal quantity;
 
-    @Column(nullable = false)
-    private Double unitPrice;
+    @Column(nullable = false, precision = 12, scale = 2)
+    private BigDecimal unitPrice;
 
-    @Column(nullable = false)
-    private Double total;
+    /** Taxable value: quantity x unitPrice (GST exclusive). */
+    @Column(nullable = false, precision = 12, scale = 2)
+    private BigDecimal total;
+
+    /** Snapshot of the product's GST rate at billing time. */
+    @Column(nullable = false, precision = 5, scale = 2)
+    @Builder.Default
+    private BigDecimal gstRate = BigDecimal.ZERO;
+
+    @Column(nullable = false, precision = 12, scale = 2)
+    @Builder.Default
+    private BigDecimal gstAmount = BigDecimal.ZERO;
+
+    /** Snapshot of the product's HSN code at billing time. */
+    private String hsnCode;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "bill_id", nullable = false)

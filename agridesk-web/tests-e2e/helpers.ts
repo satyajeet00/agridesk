@@ -94,12 +94,13 @@ export async function dismissToasts(page: Page) {
 }
 
 /** Helper to call any authenticated backend endpoint as a given dealer. */
-export async function apiCall(
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function apiCall<T = any>(
   token: string,
   method: "GET" | "POST" | "PUT" | "DELETE",
   path: string,
   body?: unknown
-): Promise<{ status: number; body: unknown }> {
+): Promise<{ status: number; body: T }> {
   const ctx = await pwRequest.newContext({ baseURL: API_URL });
   const resp = await ctx.fetch(path, {
     method,
@@ -107,11 +108,11 @@ export async function apiCall(
     data: body !== undefined ? JSON.stringify(body) : undefined,
   });
   const status = resp.status();
-  let parsed: unknown = null;
+  let parsed: T = null as T;
   try {
-    parsed = await resp.json();
+    parsed = (await resp.json()) as T;
   } catch {
-    parsed = null;
+    parsed = null as T;
   }
   await ctx.dispose();
   return { status, body: parsed };

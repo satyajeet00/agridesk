@@ -1,180 +1,132 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, AlertTriangle, TrendingUp, BookOpen, ArrowUpRight, Package } from "lucide-react";
-import { api, type DashboardData } from "@/lib/api";
+import { Users, AlertTriangle, TrendingUp, BookOpen, ArrowUpRight, PackageX, Receipt, Wallet, CalendarDays } from "lucide-react";
+import { api } from "@/lib/api";
+import { useLoad } from "@/lib/use-load";
+import { formatDate, formatINR, initials } from "@/lib/format";
+import { useDealer } from "@/lib/dealer-context";
+import { StatCard } from "@/components/stat-card";
+import { ErrorState } from "@/components/states";
+import { BillStatusBadge } from "@/components/status-badge";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import DashboardLoading from "./loading";
 
 export default function DashboardPage() {
-  const [data, setData] = useState<DashboardData | null>(null);
+  const { session } = useDealer();
+  const { data, error, reload } = useLoad(() => api.dashboard.overview());
 
-  useEffect(() => {
-    api.dashboard.overview().then(setData).catch(() => {});
-  }, []);
-
+  if (error && !data) return <ErrorState error={error} onRetry={reload} />;
   if (!data) return <DashboardLoading />;
 
-  const outstanding = data.totalOutstanding || 0;
+  const firstName = session.name?.split(" ")[0] ?? "";
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold text-green-950">डैशबोर्ड</h1>
-        <p className="text-sm text-gray-500 mt-1">आपकी दुकान का आज का हाल। Your shop at a glance.</p>
+    <div className="space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">डैशबोर्ड</h1>
+          <p className="mt-1 text-sm text-muted-foreground">नमस्ते {firstName}, आज दुकान का हाल। Your shop at a glance.</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/dashboard/billing?new=1" className={buttonVariants()}>
+            <Receipt className="h-4 w-4" /> नया बिल
+          </Link>
+          <Link href="/dashboard/ledger?action=payment" className={buttonVariants({ variant: "outline" })}>
+            <Wallet className="h-4 w-4" /> भुगतान लें
+          </Link>
+        </div>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="shadow-sm border-gray-200 hover:shadow-md transition-shadow">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-500">कुल उधारी</p>
-                <p className="text-3xl font-bold text-red-600 mt-1">₹{outstanding.toLocaleString("en-IN")}</p>
-                <p className="text-xs text-gray-400 mt-1">Total outstanding</p>
-              </div>
-              <div className="h-12 w-12 rounded-xl bg-red-50 flex items-center justify-center">
-                <BookOpen className="h-6 w-6 text-red-500" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="shadow-sm border-gray-200 hover:shadow-md transition-shadow">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-500">आज की बिक्री</p>
-                <p className="text-3xl font-bold text-green-700 mt-1">₹{(data.todaySales || 0).toLocaleString("en-IN")}</p>
-                <p className="text-xs text-gray-400 mt-1">Today&apos;s sales</p>
-              </div>
-              <div className="h-12 w-12 rounded-xl bg-green-50 flex items-center justify-center">
-                <TrendingUp className="h-6 w-6 text-green-600" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="shadow-sm border-gray-200 hover:shadow-md transition-shadow">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-500">कुल किसान</p>
-                <p className="text-3xl font-bold text-gray-900 mt-1">{data.totalFarmers}</p>
-                <p className="text-xs text-gray-400 mt-1">Total farmers</p>
-              </div>
-              <div className="h-12 w-12 rounded-xl bg-blue-50 flex items-center justify-center">
-                <Users className="h-6 w-6 text-blue-600" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="shadow-sm border-gray-200 hover:shadow-md transition-shadow">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-500">एक्सपायरी जल्द</p>
-                <p className="text-3xl font-bold text-amber-600 mt-1">{data.expiringStock}</p>
-                <p className="text-xs text-gray-400 mt-1">Expiring in 30 days</p>
-              </div>
-              <div className="h-12 w-12 rounded-xl bg-amber-50 flex items-center justify-center">
-                <AlertTriangle className="h-6 w-6 text-amber-600" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+        <div className="sm:col-span-2 lg:col-span-1 xl:col-span-2">
+          <StatCard label="कुल उधारी" sublabel="Total outstanding" value={formatINR(data.totalOutstanding)} icon={BookOpen} tone="danger" href="/dashboard/ledger" />
+        </div>
+        <div className="xl:col-span-2">
+          <StatCard label="आज की बिक्री" sublabel="Today's sales" value={formatINR(data.todaySales)} icon={TrendingUp} tone="success" href="/dashboard/billing" />
+        </div>
+        <div className="xl:col-span-2">
+          <StatCard label="इस महीने की बिक्री" sublabel="This month" value={formatINR(data.monthSales)} icon={CalendarDays} tone="success" />
+        </div>
+        <div className="xl:col-span-2">
+          <StatCard label="कुल किसान" sublabel="Total farmers" value={data.totalFarmers} icon={Users} tone="info" href="/dashboard/farmers" />
+        </div>
+        <div className="xl:col-span-2">
+          <StatCard label="एक्सपायरी जल्द" sublabel="Expiring in 30 days" value={data.expiringStock} icon={AlertTriangle} tone="warning" href="/dashboard/inventory" />
+        </div>
+        <div className="xl:col-span-2">
+          <StatCard label="कम / खत्म स्टॉक" sublabel="Low or out of stock" value={data.lowStock} icon={PackageX} tone={data.lowStock > 0 ? "danger" : "neutral"} href="/dashboard/inventory?filter=low" />
+        </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-5">
-        <Card className="lg:col-span-2 shadow-sm border-gray-200">
-          <CardHeader className="pb-2">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-base font-semibold text-green-950">टॉप उधारी / Top Debtors</CardTitle>
-              <Link href="/dashboard/ledger" className="text-xs text-green-700 hover:text-green-800 font-medium flex items-center gap-0.5">
-                सब देखें <ArrowUpRight className="h-3 w-3" />
-              </Link>
-            </div>
-          </CardHeader>
-          <CardContent>
-            {data.topDebtors.length === 0 ? (
-              <p className="text-sm text-gray-400 py-8 text-center">कोई उधारी नहीं</p>
-            ) : (
-              <div className="space-y-3">
-                {data.topDebtors.map((f) => (
-                  <div key={f.id} className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="h-9 w-9 rounded-full bg-green-50 flex items-center justify-center text-sm font-semibold text-green-700">
-                        {f.name.charAt(0)}
-                      </div>
-                      <div>
-                        <p className="text-sm font-medium text-gray-900">{f.name}</p>
-                        <p className="text-xs text-gray-400">{f.village || f.phone}</p>
-                      </div>
-                    </div>
-                    <span className="text-sm font-semibold text-red-600">₹{f.outstandingBalance.toLocaleString("en-IN")}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card className="lg:col-span-3 shadow-sm border-gray-200">
-          <CardHeader className="pb-2">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-base font-semibold text-green-950">हाल के बिल / Recent Bills</CardTitle>
-              <Link href="/dashboard/billing" className="text-xs text-green-700 hover:text-green-800 font-medium flex items-center gap-0.5">
-                सब देखें <ArrowUpRight className="h-3 w-3" />
-              </Link>
-            </div>
-          </CardHeader>
-          <CardContent>
-            {data.recentBills.length === 0 ? (
-              <p className="text-sm text-gray-400 py-8 text-center">अभी कोई बिल नहीं</p>
-            ) : (
-              <div className="space-y-3">
-                {data.recentBills.map((b) => (
-                  <div key={b.id} className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="h-9 w-9 rounded-full bg-gray-100 flex items-center justify-center text-sm font-semibold text-gray-600">
-                        {b.farmerName.charAt(0)}
-                      </div>
-                      <div>
-                        <p className="text-sm font-medium text-gray-900">{b.farmerName}</p>
-                        <p className="text-xs text-gray-400">
-                          #{b.billNo} &middot; {new Date(b.createdAt).toLocaleDateString("en-IN")}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-sm font-semibold text-gray-900">₹{b.totalAmount.toLocaleString("en-IN")}</p>
-                      {b.creditAmount > 0 && (
-                        <p className="text-xs text-red-500">उधारी: ₹{b.creditAmount.toLocaleString("en-IN")}</p>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-
-      <Card className="shadow-sm border-gray-200">
-        <CardContent className="p-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-gray-500">इस महीने की बिक्री / This Month Sales</p>
-              <p className="text-2xl font-bold text-green-700 mt-1">₹{(data.monthSales || 0).toLocaleString("en-IN")}</p>
-            </div>
-            <div className="h-12 w-12 rounded-xl bg-green-50 flex items-center justify-center">
-              <Package className="h-6 w-6 text-green-600" />
-            </div>
+      <div className="grid gap-5 lg:grid-cols-5">
+        <section className="rounded-xl border bg-card p-5 shadow-sm lg:col-span-2" aria-labelledby="debtors-h">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 id="debtors-h" className="text-base font-semibold">टॉप उधारी / Top Debtors</h2>
+            <Link href="/dashboard/farmers" className="flex items-center gap-0.5 text-xs font-medium text-primary hover:underline">
+              सब देखें <ArrowUpRight className="h-3 w-3" aria-hidden />
+            </Link>
           </div>
-        </CardContent>
-      </Card>
+          {data.topDebtors.length === 0 ? (
+            <p className="py-8 text-center text-sm text-muted-foreground">कोई उधारी नहीं 🎉</p>
+          ) : (
+            <ul className="divide-y">
+              {data.topDebtors.map((f) => (
+                <li key={f.id}>
+                  <Link href={`/dashboard/farmers/view?id=${f.id}`} className="flex items-center justify-between gap-3 rounded-lg px-1 py-2.5 hover:bg-muted">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-accent-foreground">{initials(f.name)}</div>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium">{f.name}</p>
+                        <p className="truncate text-xs text-muted-foreground">{f.village || f.phone}</p>
+                      </div>
+                    </div>
+                    <span className="tabular text-sm font-semibold text-destructive">{formatINR(f.outstandingBalance)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="rounded-xl border bg-card p-5 shadow-sm lg:col-span-3" aria-labelledby="bills-h">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 id="bills-h" className="text-base font-semibold">हाल के बिल / Recent Bills</h2>
+            <Link href="/dashboard/billing" className="flex items-center gap-0.5 text-xs font-medium text-primary hover:underline">
+              सब देखें <ArrowUpRight className="h-3 w-3" aria-hidden />
+            </Link>
+          </div>
+          {data.recentBills.length === 0 ? (
+            <div className="py-8 text-center">
+              <p className="text-sm text-muted-foreground">अभी कोई बिल नहीं</p>
+              <Link href="/dashboard/billing?new=1" className={cn(buttonVariants({ size: "sm" }), "mt-3")}>पहला बिल बनाएं</Link>
+            </div>
+          ) : (
+            <ul className="divide-y">
+              {data.recentBills.map((b) => (
+                <li key={b.id} className="flex items-center justify-between gap-3 py-2.5">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground">{initials(b.farmerName)}</div>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium">{b.farmerName}</p>
+                      <p className="text-xs text-muted-foreground">{b.billNo} · {formatDate(b.createdAt)}</p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className="tabular text-sm font-semibold">{formatINR(b.totalAmount)}</p>
+                    {b.creditAmount > 0 ? (
+                      <p className="tabular text-xs text-destructive">उधारी: {formatINR(b.creditAmount)}</p>
+                    ) : (
+                      <BillStatusBadge status={b.status} />
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

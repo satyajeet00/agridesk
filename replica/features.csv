@@ -1,0 +1,52 @@
+feature,area,priority,original,clone,notes
+Sign up with shop + owner + phone,onboarding,must,yes,yes,email required; phone normalised; 400 not 500
+Login with email + password,auth,must,yes,yes,
+Login rate limiting / brute-force protection,auth,must,yes,yes,in-memory per IP+email; move to Redis if >1 instance
+Case-insensitive email,auth,must,yes,yes,
+Owner vs staff permissions enforced server-side,auth,must,yes,yes,@PreAuthorize; UI hides owner actions
+Trial expiry enforced server-side (read-only after expiry),billing-plan,must,yes,yes,402 on writes; reads + payment allowed
+Subscription period end (monthly renewal),billing-plan,should,yes,yes,paid_until +30 days per payment; no auto-debit yet
+Farmer CRUD + search,farmers,must,yes,yes,
+Farmer detail page with full khata statement,farmers,must,yes,yes,/dashboard/farmers/view with running balance
+Share farmer statement (PDF / WhatsApp),farmers,should,yes,partial,print-to-PDF + WhatsApp reminder; no statement attachment
+Block deleting a farmer with history or balance,farmers,must,yes,yes,409 farmer_has_history
+Indian phone validation (10 digits),farmers,must,yes,yes,
+Record credit / payment,ledger,must,yes,yes,
+Ledger entry linked to a bill cannot be deleted on its own,ledger,must,yes,yes,409; cancel the bill instead
+Payment more than balance warns / advance,ledger,should,yes,partial,allowed (advance shows as negative balance); no warning dialog
+WhatsApp payment reminder,ledger,must,yes,yes,includes shop name
+Products + batches + expiry,inventory,must,yes,yes,
+Expiring-in-30-days alert,inventory,must,yes,yes,
+Low-stock alert,inventory,should,yes,yes,"per-product threshold, badge, filter, dashboard count"
+Edit product (price / GST / HSN),inventory,should,yes,yes,price lives on batches
+Product delete in use returns 409 not 500,inventory,must,yes,yes,
+Create multi-line bill,billing,must,yes,yes,
+Stock check: cannot sell more than in stock,billing,must,yes,yes,server 409 + client warning; row lock
+Stock deducted even when no batch chosen (FIFO),billing,must,yes,yes,earliest expiry first
+Unique sequential bill numbers per dealer,billing,must,yes,yes,locked counter + unique constraint; verified 10 concurrent on Postgres
+Paid amount defaults to total for cash/UPI,billing,must,yes,yes,
+Money stored exactly (paise / BigDecimal) with rounding,billing,must,yes,yes,"numeric(12,2), HALF_UP"
+GST invoice: shop name + GSTIN + HSN + CGST/SGST split,billing,must,yes,yes,"printable HTML invoice, Devanagari-safe"
+Delete / cancel bill restores stock and reverses ledger cleanly,billing,must,yes,yes,cancel keeps the serial
+Bill detail + PDF + WhatsApp share,billing,must,yes,yes,
+Dashboard metrics in IST,dashboard,must,yes,yes,
+Dashboard error state + retry,dashboard,must,yes,yes,
+Low-stock count on dashboard,dashboard,should,yes,yes,
+Hindi / English language toggle actually applied,i18n,should,yes,partial,nav labels switch; page content stays Hindi-first
+Error messages mapped to friendly Hindi,ux,must,yes,yes,lib/errors.ts code map
+404 and error pages,ux,must,yes,yes,
+Staff management (owner only),settings,must,yes,yes,removed staff revoked immediately
+Shop profile with GSTIN validation,settings,must,yes,yes,
+Razorpay checkout + signature verify,billing-plan,must,yes,yes,
+Flyway migrations (no ddl-auto in prod),platform,must,yes,yes,validate everywhere
+Prod profile: Postgres + required secrets + no H2 console,platform,must,yes,yes,refuses dev JWT secret
+Health check endpoint (actuator),platform,must,yes,yes,
+Security headers / no internal error leaks,platform,must,yes,yes,API headers + web CSP; error codes only
+Structured request logging,platform,should,yes,no,
+Dockerfile + deploy config,platform,must,yes,yes,"Dockerfile, render.yaml"
+DB indexes on dealer_id / created_at,platform,should,yes,yes,
+Expenses module,reports,could,yes,no,entity exists; no API/UI
+Profit report (uses costPrice),reports,could,yes,no,
+Offline / PWA,platform,could,yes,no,roadmap
+Bank / UPI reconciliation,payments,skip,yes,no,needs PSP collect + per-dealer KYC
+WhatsApp Business API auto-send,ledger,skip,yes,no,needs Meta business verification; keep wa.me links

@@ -1,10 +1,11 @@
 package com.agridesk.dto.farmer;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 public record FarmerRequest(
-        @NotBlank String name,
+        @NotBlank @Size(max = 120) String name,
         @NotBlank String phone,
-        String village,
-        String crops
+        @Size(max = 120) String village,
+        @Size(max = 255) String crops
 ) {}

@@ -1,0 +1,39 @@
+# Build log: AgriDesk prod-grade refinement (branch `refine/prod-grade`)
+
+| ID | Screen | Date | Status | Notes |
+| --- | --- | --- | --- | --- |
+| S01 | Landing | 2026-12-03 | done | Colours moved to tokens; removed claims the app can't back (Android app, annual plan, "monthly profit", backups). |
+| S02 | Signup | 2026-12-03 | done | Labelled fields, inline errors, 8+ char password, phone normalisation, redirect if signed in. |
+| S03 | Login | 2026-12-03 | done | Inline error (role=alert), show/hide password with label. No self-serve password reset yet (needs email provider). |
+| S04 | Dashboard | 2026-12-03 | done | 6 stats incl. low stock, IST, error + retry. |
+| S05 | Farmers | 2026-12-03 | done | Owner-only delete (409 with history), WhatsApp reminder. |
+| S06 | Ledger | 2026-12-03 | done | Bill-linked entries can't be deleted alone. |
+| S07 | Inventory | 2026-12-03 | done | Edit product, low-stock threshold + filter (`?filter=low`), expiry card, margin hint, expiry sent as end-of-day IST. |
+| S08 | Billing + invoice | 2026-12-03 | done | Stock-aware lines, FIFO, cancel instead of delete, printable Tax Invoice. |
+| S09 | Settings | 2026-12-03 | done | Staff read-only view, change password, GSTIN check, subscription status. |
+| S10 | Upgrade | 2026-12-03 | done | Lazy Razorpay load, dismiss/failure handling, owner-only, pay-ahead while active. |
+| S12 | Farmer statement | 2026-12-03 | done | Running balance, print, reminders. |
+| — | 404 / error | 2026-12-03 | done | |
+
+Harder than expected
+- Base UI `Select` shows the raw value (a UUID) in the trigger unless `items` is passed; fixed on every select.
+- Language toggle had been saved but never applied; the nav now switches. Page content is still Hindi-first (partial).
+
+Verification: `npm run lint` clean, `npm run build` OK, 24/24 Playwright against the real API, 93/93 backend tests.
+Not done: screenshots for replica-diff. `docs/e2e-test.ps1` 56/56 and `docs/seed-demo.ps1` run OK on PowerShell 7.
+
+## 2026-12-03: mobile pass
+Checked every screen at phone width (Pixel 5, 393px). On Farmers, Billing, Ledger and the statement, the amount and action columns were cut off; on Inventory the cards overflowed.
+Fix: on phones, secondary columns move under the name (phone, village, bill no., date), the amount stays in view, rare actions (edit/delete farmer, print bill) move to the detail screen, and the date filters get labels.
+New test: `tests-e2e/mobile.spec.ts` fails if any page or table is wider than a phone. Suite: 25/25.
+
+## 2026-12-03: deep production validation
+Ran the prod profile on Postgres 16 with the production web build.
+Results: JUnit 94/94, `docs/deep-validation.py` 116/116, Playwright 25/25, `docs/e2e-test.ps1` 56/56.
+Fixed:
+- a lost-update race on the farmer balance (atomic `adjustBalance` plus `ConcurrentBalanceTest`)
+- `X-Forwarded-For` spoofing of the rate limits (`forward-headers-strategy: native`)
+- gzip on JSON
+- N+1 on the bills list (`default_batch_fetch_size`)
+
+Harder than expected: the atomic update skips Hibernate's in-memory copy, and `refresh()` cascades into the ledger collections and brings back just-deleted entries. Solved by reading back only the balance column. Report: `replica/validation-report.md`.

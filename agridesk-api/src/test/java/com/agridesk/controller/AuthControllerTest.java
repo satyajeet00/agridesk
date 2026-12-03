@@ -23,7 +23,7 @@ class AuthControllerTest extends AbstractIntegrationTest {
                 "ownerName", "Ram Singh",
                 "phone", "9876543210",
                 "email", "ram-" + System.nanoTime() + "@test.com",
-                "password", "secret123",
+                "password", "secret1234",
                 "language", "hi"
         );
 
@@ -51,7 +51,7 @@ class AuthControllerTest extends AbstractIntegrationTest {
                 "ownerName", "Owner1",
                 "phone", "9876543210",
                 "email", email,
-                "password", "secret123"
+                "password", "secret1234"
         );
 
         mockMvc.perform(post("/api/auth/signup")
@@ -91,7 +91,7 @@ class AuthControllerTest extends AbstractIntegrationTest {
                 "ownerName", "Owner",
                 "phone", "9876543210",
                 "email", "not-an-email",
-                "password", "secret123"
+                "password", "secret1234"
         );
 
         mockMvc.perform(post("/api/auth/signup")
@@ -109,13 +109,13 @@ class AuthControllerTest extends AbstractIntegrationTest {
                 "ownerName", "Owner",
                 "phone", "9876543210",
                 "email", email,
-                "password", "secret123"
+                "password", "secret1234"
         );
         mockMvc.perform(post("/api/auth/signup")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(helpers.toJson(signup))).andExpect(status().isOk());
 
-        Map<String, Object> login = Map.of("email", email, "password", "secret123");
+        Map<String, Object> login = Map.of("email", email, "password", "secret1234");
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(helpers.toJson(login)))
@@ -132,7 +132,7 @@ class AuthControllerTest extends AbstractIntegrationTest {
                 "ownerName", "Owner",
                 "phone", "9876543210",
                 "email", email,
-                "password", "secret123"
+                "password", "secret1234"
         );
         mockMvc.perform(post("/api/auth/signup")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -150,7 +150,7 @@ class AuthControllerTest extends AbstractIntegrationTest {
     void login_unknownEmail_returns401() throws Exception {
         Map<String, Object> login = Map.of(
                 "email", "nobody-" + System.nanoTime() + "@test.com",
-                "password", "secret123"
+                "password", "secret1234"
         );
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)

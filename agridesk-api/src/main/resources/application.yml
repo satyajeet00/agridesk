@@ -1,8 +1,10 @@
+# Defaults = local development (H2 file DB, Swagger, H2 console).
+# Production: SPRING_PROFILES_ACTIVE=prod, see application-prod.yml.
 spring:
   application:
     name: agridesk-api
   datasource:
-    url: jdbc:h2:file:./data/agridesk;DB_CLOSE_DELAY=-1
+    url: jdbc:h2:file:./data/agridesk-v2;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
     driver-class-name: org.h2.Driver
     username: sa
     password: ""
@@ -10,20 +12,57 @@ spring:
     console:
       enabled: true
       path: /h2-console
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
+    open-in-view: false
     show-sql: false
     properties:
       hibernate:
-        dialect: org.hibernate.dialect.H2Dialect
-        format_sql: true
+        jdbc:
+          time_zone: UTC
+        # Load lazy collections/proxies 100 at a time: the bills list was 1 query per bill (N+1).
+        default_batch_fetch_size: 100
   jackson:
     serialization:
       write-dates-as-timestamps: false
+    deserialization:
+      fail-on-unknown-properties: false
+  mvc:
+    problemdetails:
+      enabled: false
 
 server:
-  port: 8080
+  port: ${PORT:8080}
+  # Tomcat's RemoteIpValve: trusts X-Forwarded-For/-Proto only from internal proxy addresses and
+  # reads the client IP from the RIGHT (the hop the platform proxy appended). The old "framework"
+  # strategy took the leftmost value, which any client can forge to dodge the IP rate limits.
+  forward-headers-strategy: native
+  # Trusted proxies = Tomcat's default (private, loopback, link-local, CGNAT ranges: where
+  # Render/Fly/Railway load balancers sit). Override with SERVER_TOMCAT_REMOTEIP_INTERNAL_PROXIES.
+  error:
+    include-message: never
+    include-stacktrace: never
+  shutdown: graceful
+  # Lists (bills with items, ledger) are repetitive JSON: gzip cuts them ~10x for shops on mobile data.
+  compression:
+    enabled: true
+    mime-types: application/json
+    min-response-size: 2KB
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
 
 springdoc:
   api-docs:
@@ -37,11 +76,17 @@ springdoc:
   show-actuator: false
 
 agridesk:
+  business-zone: Asia/Kolkata
+  rate-limit:
+    login-failures: 10   # per IP and per email, per 15 min
+    signups: 5           # per IP, per 15 min
   jwt:
-    secret: ${JWT_SECRET:agridesk-super-secret-key-change-in-production-please-use-at-least-256-bits-for-hmac-sha256}
-    expiration-ms: 604800000  # 7 days
+    # Dev-only default. The prod profile refuses to start with it.
+    secret: ${JWT_SECRET:agridesk-dev-secret-change-in-production-at-least-32-bytes-long}
+    expiration-ms: ${JWT_EXPIRATION_MS:604800000}  # 7 days
   cors:
-    allowed-origins: ${CORS_ORIGINS:http://localhost:3000,http://127.0.0.1:3000,http://localhost:5500,http://127.0.0.1:5500,http://localhost:5501,http://127.0.0.1:5501,http://localhost:3001,http://127.0.0.1:3001}
+    allowed-origins: ${CORS_ORIGINS:http://localhost:3000,http://127.0.0.1:3000,http://localhost:5501,http://127.0.0.1:5501}
   razorpay:
     key-id: ${RAZORPAY_KEY_ID:}
     key-secret: ${RAZORPAY_KEY_SECRET:}
+    webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:}

@@ -1,41 +1,46 @@
 import Link from "next/link";
 import { AlertTriangle, Crown } from "lucide-react";
-import type { SubscriptionStatus } from "@/lib/subscription";
+import type { Dealer } from "@/lib/api";
 
-export function TrialBanner({ status, daysLeft }: { status: SubscriptionStatus; daysLeft: number }) {
-  if (status === "active") return null;
+export function TrialBanner({ dealer, isOwner }: { dealer: Dealer | null; isOwner: boolean }) {
+  if (!dealer || dealer.subscriptionStatus === "active" && dealer.daysLeft > 3) return null;
 
-  if (status === "expired") {
+  if (dealer.subscriptionStatus === "expired") {
     return (
-      <div className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <div role="status" className="flex flex-col items-start justify-between gap-3 rounded-xl border border-destructive/30 bg-destructive-soft px-4 py-3 sm:flex-row sm:items-center">
         <div className="flex items-center gap-2">
-          <AlertTriangle className="h-4 w-4 text-red-600 shrink-0" />
-          <p className="text-sm text-red-700">
-            <span className="font-semibold">ट्राई खत्म!</span> डेटा सुरक्षित है। फीचर्स चालू करने के लिए सब्सक्राइब करें।
+          <AlertTriangle className="h-4 w-4 shrink-0 text-destructive" aria-hidden />
+          <p className="text-sm text-destructive-soft-foreground">
+            <span className="font-semibold">प्लान खत्म!</span> आपका डेटा सुरक्षित है और देख सकते हैं। नए बिल/एंट्री के लिए सब्सक्राइब करें।
           </p>
         </div>
-        <Link href="/dashboard/upgrade" className="inline-flex items-center gap-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-medium rounded-lg px-4 py-2 transition-colors shrink-0">
-          <Crown className="h-3.5 w-3.5" /> अभी सब्सक्राइब करें
-        </Link>
+        {isOwner ? (
+          <Link href="/dashboard/upgrade" className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-destructive px-4 py-2 text-xs font-medium text-white hover:opacity-90">
+            <Crown className="h-3.5 w-3.5" aria-hidden /> अभी सब्सक्राइब करें
+          </Link>
+        ) : (
+          <p className="text-xs text-destructive-soft-foreground">दुकान मालिक से सब्सक्राइब करने को कहें।</p>
+        )}
       </div>
     );
   }
 
-  if (daysLeft <= 5) {
-    return (
-      <div className="rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <Crown className="h-4 w-4 text-amber-600 shrink-0" />
-          <p className="text-sm text-amber-700">
-            <span className="font-semibold">फ्री ट्राई — {daysLeft} दिन बाकी।</span> ट्राई खत्म होने से पहले सब्सक्राइब करें।
-          </p>
-        </div>
-        <Link href="/dashboard/upgrade" className="inline-flex items-center gap-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-medium rounded-lg px-4 py-2 transition-colors shrink-0">
-          <Crown className="h-3.5 w-3.5" /> ₹499/महीना
-        </Link>
+  if (dealer.daysLeft > 5) return null;
+  const isTrial = dealer.subscriptionStatus === "trial";
+  return (
+    <div role="status" className="flex flex-col items-start justify-between gap-3 rounded-xl border border-warning/30 bg-warning-soft px-4 py-3 sm:flex-row sm:items-center">
+      <div className="flex items-center gap-2">
+        <Crown className="h-4 w-4 shrink-0 text-warning" aria-hidden />
+        <p className="text-sm text-warning-soft-foreground">
+          <span className="font-semibold">{isTrial ? "फ्री ट्रायल" : "प्लान"}: {dealer.daysLeft} दिन बाकी।</span>{" "}
+          {isTrial ? "ट्रायल खत्म होने से पहले सब्सक्राइब करें।" : "समय पर रिन्यू करें।"}
+        </p>
       </div>
-    );
-  }
-
-  return null;
+      {isOwner && (
+        <Link href="/dashboard/upgrade" className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-warning px-4 py-2 text-xs font-medium text-white hover:opacity-90">
+          <Crown className="h-3.5 w-3.5" aria-hidden /> ₹499/महीना
+        </Link>
+      )}
+    </div>
+  );
 }

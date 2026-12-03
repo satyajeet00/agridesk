@@ -5,6 +5,7 @@ import com.agridesk.service.InventoryService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -27,7 +28,13 @@ public class InventoryController {
         return inventoryService.createProduct(req);
     }
 
+    @PutMapping("/products/{id}")
+    public ProductResponse updateProduct(@PathVariable String id, @Valid @RequestBody ProductRequest req) {
+        return inventoryService.updateProduct(id, req);
+    }
+
     @DeleteMapping("/products/{id}")
+    @PreAuthorize("hasRole('OWNER')")
     public void deleteProduct(@PathVariable String id) {
         inventoryService.deleteProduct(id);
     }

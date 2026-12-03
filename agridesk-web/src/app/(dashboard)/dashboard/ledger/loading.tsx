@@ -9,7 +9,7 @@ export default function LedgerLoading() {
         <Skeleton className="h-4 w-56 mt-2" />
       </div>
       <div className="grid gap-5 sm:grid-cols-2">
-        <Card className="shadow-sm border-gray-200">
+        <Card className="shadow-sm">
           <CardContent className="p-6 space-y-2">
             <Skeleton className="h-4 w-40" />
             <Skeleton className="h-8 w-32" />
@@ -22,7 +22,7 @@ export default function LedgerLoading() {
         </div>
       </div>
       <Skeleton className="h-10 w-72" />
-      <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
+      <div className="rounded-xl border bg-card shadow-sm">
         <div className="p-4 space-y-4">
           {Array.from({ length: 5 }).map((_, i) => (
             <div key={i} className="flex items-center justify-between">

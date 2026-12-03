@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.UuidGenerator;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,20 +25,32 @@ public class Bill {
     @Column(nullable = false)
     private String billNo;
 
-    @Column(nullable = false)
-    private Double totalAmount;
-
-    @Column(nullable = false)
+    @Column(nullable = false, precision = 12, scale = 2)
     @Builder.Default
-    private Double paidAmount = 0.0;
+    private BigDecimal subtotal = BigDecimal.ZERO;
 
-    @Column(nullable = false)
+    @Column(nullable = false, precision = 12, scale = 2)
     @Builder.Default
-    private Double creditAmount = 0.0;
+    private BigDecimal gstAmount = BigDecimal.ZERO;
 
-    @Column(nullable = false)
+    @Column(name = "cgst_amount", nullable = false, precision = 12, scale = 2)
     @Builder.Default
-    private Double gstAmount = 0.0;
+    private BigDecimal cgstAmount = BigDecimal.ZERO;
+
+    @Column(name = "sgst_amount", nullable = false, precision = 12, scale = 2)
+    @Builder.Default
+    private BigDecimal sgstAmount = BigDecimal.ZERO;
+
+    @Column(nullable = false, precision = 12, scale = 2)
+    private BigDecimal totalAmount;
+
+    @Column(nullable = false, precision = 12, scale = 2)
+    @Builder.Default
+    private BigDecimal paidAmount = BigDecimal.ZERO;
+
+    @Column(nullable = false, precision = 12, scale = 2)
+    @Builder.Default
+    private BigDecimal creditAmount = BigDecimal.ZERO;
 
     @Column(nullable = false)
     @Builder.Default
@@ -46,6 +59,8 @@ public class Bill {
     @Column(nullable = false)
     @Builder.Default
     private String status = "paid";
+
+    private Instant cancelledAt;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "farmer_id", nullable = false)

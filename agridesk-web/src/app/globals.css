@@ -35,6 +35,19 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-destructive-soft-foreground: var(--destructive-soft-foreground);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-soft-foreground: var(--success-soft-foreground);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-soft-foreground: var(--warning-soft-foreground);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-whatsapp: var(--whatsapp);
+  --color-sidebar-muted: var(--sidebar-muted);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -49,36 +62,50 @@
 }
 
 :root {
-  --background: #f8faf8;
-  --foreground: #0f1a0f;
+  /* Values from replica/design/tokens.json (0 WCAG AA failures, see contrast.py). */
+  --background: #f6f8f6;
+  --foreground: #0f1a12;
   --card: #ffffff;
-  --card-foreground: #0f1a0f;
+  --card-foreground: #0f1a12;
   --popover: #ffffff;
-  --popover-foreground: #0f1a0f;
+  --popover-foreground: #0f1a12;
   --primary: #15803d;
+  --primary-hover: #166534;
   --primary-foreground: #ffffff;
-  --secondary: #f0fdf4;
-  --secondary-foreground: #0f1a0f;
-  --muted: #f1f5f1;
-  --muted-foreground: #64746b;
-  --accent: #f0fdf4;
-  --accent-foreground: #0f1a0f;
-  --destructive: #ef4444;
-  --border: #e2e8e2;
-  --input: #e2e8e2;
+  --secondary: #e8f5ec;
+  --secondary-foreground: #14532d;
+  --muted: #eff3ef;
+  --muted-foreground: #526157;
+  --accent: #e8f5ec;
+  --accent-foreground: #14532d;
+  --destructive: #b91c1c;
+  --destructive-soft: #fdecec;
+  --destructive-soft-foreground: #991b1b;
+  --success: #15803d;
+  --success-soft: #e8f5ec;
+  --success-soft-foreground: #14532d;
+  --warning: #b45309;
+  --warning-soft: #fdf3e1;
+  --warning-soft-foreground: #92400e;
+  --info: #1d4ed8;
+  --info-soft: #eaf0fd;
+  --whatsapp: #0f7a40;
+  --border: #dfe6df;
+  --input: #7d8a80;
   --ring: #15803d;
   --chart-1: #15803d;
   --chart-2: #0891b2;
-  --chart-3: #d97706;
+  --chart-3: #b45309;
   --chart-4: #7c3aed;
-  --chart-5: #ef4444;
+  --chart-5: #b91c1c;
   --radius: 0.625rem;
   --sidebar: #052e16;
   --sidebar-foreground: #dcfce7;
+  --sidebar-muted: #86efac;
   --sidebar-primary: #4ade80;
-  --sidebar-primary-foreground: #ffffff;
+  --sidebar-primary-foreground: #052e16;
   --sidebar-accent: #14532d;
-  --sidebar-accent-foreground: #dcfce7;
+  --sidebar-accent-foreground: #ffffff;
   --sidebar-border: #14532d;
   --sidebar-ring: #4ade80;
 }
@@ -93,4 +120,25 @@
   html {
     @apply font-sans;
   }
+  /* Rupee amounts line up in tables. */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Printing statements and invoices: only the document, no app chrome. */
+@media print {
+  @page { margin: 12mm; }
+  body { background: #fff !important; }
+  /* App chrome only: invoices use <header> too, so never hide that element globally. */
+  aside, [data-app-chrome], [role="status"], [data-sonner-toaster] { display: none !important; }
+  main { padding: 0 !important; }
+  main > div { padding: 0 !important; max-width: none !important; }
+  .shadow-sm { box-shadow: none !important; }
 }

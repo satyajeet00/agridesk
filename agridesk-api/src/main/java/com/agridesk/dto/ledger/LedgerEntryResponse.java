@@ -2,14 +2,16 @@ package com.agridesk.dto.ledger;
 
 import com.agridesk.entity.CreditEntry;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 
 public record LedgerEntryResponse(
         String id,
         String type,
-        Double amount,
+        BigDecimal amount,
         String note,
         String billId,
+        String billNo,
         String farmerId,
         String farmerName,
         String farmerPhone,
@@ -21,7 +23,8 @@ public record LedgerEntryResponse(
                 e.getType(),
                 e.getAmount(),
                 e.getNote(),
-                e.getBillId(),
+                e.getBill() == null ? null : e.getBill().getId(),
+                e.getBill() == null ? null : e.getBill().getBillNo(),
                 e.getFarmer().getId(),
                 e.getFarmer().getName(),
                 e.getFarmer().getPhone(),

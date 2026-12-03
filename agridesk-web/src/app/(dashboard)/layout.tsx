@@ -1,57 +1,87 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { Sidebar } from "@/components/dashboard/sidebar";
 import { MobileNav } from "@/components/dashboard/mobile-nav";
 import { TrialBanner } from "@/components/dashboard/trial-banner";
-import { getSession } from "@/lib/session";
+import { getSession, type Session } from "@/lib/session";
 import { api, type Dealer } from "@/lib/api";
-import { computeSubscriptionStatus } from "@/lib/subscription";
+import { DealerContext } from "@/lib/dealer-context";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const [ready, setReady] = useState(false);
-  const [shopName, setShopName] = useState("My Shop");
-  const [language, setLanguage] = useState("hi");
+  const [session, setSession] = useState<Session | null>(null);
   const [dealer, setDealer] = useState<Dealer | null>(null);
+  const [ready, setReady] = useState(false);
+
+  const refreshDealer = useCallback(async () => {
+    try {
+      setDealer(await api.settings.getDealer());
+    } catch {
+      /* banner just stays hidden; pages show their own errors */
+    }
+  }, []);
 
   useEffect(() => {
-    const session = getSession();
-    if (!session) {
+    const s = getSession();
+    if (!s) {
       router.replace("/login");
       return;
     }
-    setShopName(session.shopName || "My Shop");
-    setLanguage(session.language || "hi");
+    setSession(s);
+    refreshDealer().finally(() => setReady(true));
+  }, [router, refreshDealer]);
 
-    api.settings
-      .getDealer()
-      .then((d) => setDealer(d))
-      .catch(() => {})
-      .finally(() => setReady(true));
-  }, [router]);
+  // Any write that hits 402 refreshes the plan state and points the dealer at the fix.
+  useEffect(() => {
+    const onExpired = () => {
+      refreshDealer();
+      toast.error("आपका प्लान खत्म हो गया है", {
+        description: "डेटा सुरक्षित है। नया काम करने के लिए सब्सक्राइब करें।",
+        id: "subscription-expired",
+      });
+    };
+    window.addEventListener("agridesk:subscription-expired", onExpired);
+    return () => window.removeEventListener("agridesk:subscription-expired", onExpired);
+  }, [refreshDealer]);
 
-  if (!ready) {
+  const value = useMemo(() => {
+    if (!session) return null;
+    return {
+      session,
+      dealer,
+      isOwner: session.role === "owner",
+      readOnly: dealer?.subscriptionStatus === "expired",
+      shopName: dealer?.shopName || session.shopName || "मेरी दुकान",
+      refreshDealer,
+    };
+  }, [session, dealer, refreshDealer]);
+
+  if (!ready || !value) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-sm text-gray-400">
+      <div className="flex min-h-screen items-center justify-center text-sm text-muted-foreground" aria-busy="true">
         लोड हो रहा है…
       </div>
     );
   }
 
-  const sub = computeSubscriptionStatus(dealer);
-
   return (
-    <div className="min-h-screen bg-background">
-      <Sidebar shopName={shopName} language={language} />
-      <MobileNav shopName={shopName} language={language} />
-      <main className="md:pl-64">
-        <div className="p-5 md:p-8 max-w-[1400px] mx-auto space-y-5">
-          <TrialBanner status={sub.status} daysLeft={sub.daysLeft} />
-          {children}
-        </div>
-      </main>
-    </div>
+    <DealerContext.Provider value={value}>
+      <div className="min-h-screen bg-background">
+        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-card focus:px-4 focus:py-2">
+          मुख्य सामग्री पर जाएँ
+        </a>
+        <Sidebar shopName={value.shopName} userName={value.session.name} role={value.session.role} />
+        <MobileNav shopName={value.shopName} />
+        <main id="main" className="md:pl-64">
+          <div className="mx-auto max-w-[1280px] space-y-5 p-4 sm:p-5 md:p-8">
+            <TrialBanner dealer={dealer} isOwner={value.isOwner} />
+            {children}
+          </div>
+        </main>
+      </div>
+    </DealerContext.Provider>
   );
 }

@@ -1,10 +1,11 @@
 package com.agridesk.dto.ledger;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.*;
+
+import java.math.BigDecimal;
 
 public record LedgerEntryRequest(
         @NotBlank String farmerId,
-        @Positive Double amount,
-        String note
+        @NotNull @Positive @Digits(integer = 10, fraction = 2) BigDecimal amount,
+        @Size(max = 255) String note
 ) {}

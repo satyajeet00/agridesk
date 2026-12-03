@@ -67,6 +67,27 @@ public class TestHelpers {
         return new DealerToken(dealer.getId(), user.getId(), email, token);
     }
 
+    /** A staff user inside an existing dealer. */
+    public DealerToken createStaff(String dealerId) {
+        Dealer dealer = dealerRepository.findById(dealerId).orElseThrow();
+        String email = "staff-" + UUID.randomUUID().toString().substring(0, 8) + "@test.com";
+        User user = userRepository.save(User.builder()
+                .name("Staff")
+                .email(email)
+                .password(passwordEncoder.encode("password123"))
+                .role("staff")
+                .dealer(dealer)
+                .build());
+        String token = jwtUtil.generateToken(user.getId(), email, dealerId, "staff");
+        return new DealerToken(dealerId, user.getId(), email, token);
+    }
+
+    public void expireTrial(String dealerId) {
+        Dealer d = dealerRepository.findById(dealerId).orElseThrow();
+        d.setTrialEndsAt(Instant.now().minus(1, ChronoUnit.DAYS));
+        dealerRepository.save(d);
+    }
+
     public String toJson(Object obj) {
         try {
             return objectMapper.writeValueAsString(obj);

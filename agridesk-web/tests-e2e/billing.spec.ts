@@ -52,7 +52,7 @@ test.describe("Billing UI", () => {
     const dialog = page.getByRole("dialog");
     await expect(dialog.getByText("₹2,000", { exact: true })).toBeVisible(); // subtotal
     await expect(dialog.getByText("₹100", { exact: true })).toBeVisible(); // GST
-    await expect(dialog.getByText("₹2,100", { exact: true })).toBeVisible(); // total
+    await expect(dialog.getByText("₹2,100", { exact: true }).last()).toBeVisible(); // total (also shown per line)
 
     // Pay only ₹1000 — credit ₹1100 should be shown
     await page.locator('input[type="number"]').last().fill("1000");
@@ -60,6 +60,10 @@ test.describe("Billing UI", () => {
 
     await page.getByRole("button", { name: /^बिल बनाएं$/ }).click();
     await expect(page.getByText("बिल बन गया!")).toBeVisible();
+
+    // The new bill opens in its detail dialog (print / WhatsApp); close it.
+    await expect(page.getByRole("heading", { name: /बिल #B-0001/ })).toBeVisible();
+    await page.keyboard.press("Escape");
 
     // Bill row visible in the table: total ₹2,100 + credit ₹1,100
     await expect(page.getByRole("cell", { name: "Bill Farmer" })).toBeVisible();
@@ -116,15 +120,15 @@ test.describe("Billing UI", () => {
     await expect(dialog.getByText("₹450").first()).toBeVisible();
   });
 
-  test("delete bill removes it from list", async ({ page }) => {
-    const dealer = await apiSignup({ email: uniqueEmail("bill-del") });
+  test("owner cancels a bill: it stays listed as cancelled and stock comes back", async ({ page }) => {
+    const dealer = await apiSignup({ email: uniqueEmail("bill-cancel") });
 
     const farmer = await apiCall(dealer.token, "POST", "/api/farmers", {
-      name: "Del Farmer",
+      name: "Cancel Farmer",
       phone: "9444400003",
     });
     const product = await apiCall(dealer.token, "POST", "/api/products", {
-      name: "ToDelete",
+      name: "ToCancel",
       category: "other",
       unit: "piece",
       gstRate: 0,
@@ -137,20 +141,27 @@ test.describe("Billing UI", () => {
     });
     await apiCall(dealer.token, "POST", "/api/bills", {
       farmerId: farmer.body.id,
-      items: [{ productId: product.body.id, quantity: 1, unitPrice: 20 }],
-      method: "cash",
-      paidAmount: 20,
+      items: [{ productId: product.body.id, quantity: 2, unitPrice: 20 }],
+      method: "credit",
     });
 
     await loginViaStorage(page, dealer);
     await page.goto("/dashboard/billing");
-    await expect(page.getByText("Del Farmer")).toBeVisible();
+    await expect(page.getByText("Cancel Farmer")).toBeVisible();
 
-    await page.getByLabel("हटाएं").click();
-    // Confirm modal
-    await page.getByRole("button", { name: /^हटाएं$/ }).last().click();
+    await page.getByLabel("बिल रद्द करें").click();
+    await page.getByRole("button", { name: /^हाँ, रद्द करें$/ }).click();
 
-    await expect(page.getByText("बिल हटा दिया गया")).toBeVisible();
-    await expect(page.getByText("अभी कोई बिल नहीं")).toBeVisible();
+    await expect(page.getByText("बिल रद्द कर दिया गया")).toBeVisible();
+    // GST serials are never reused: the bill stays, marked cancelled, with no cancel button.
+    await expect(page.getByText("Cancel Farmer")).toBeVisible();
+    await expect(page.getByRole("table").getByText("रद्द", { exact: true })).toBeVisible();
+    await expect(page.getByLabel("बिल रद्द करें")).toHaveCount(0);
+
+    // Stock restored (5 again) and the udhari reversed.
+    const products = await apiCall(dealer.token, "GET", "/api/products");
+    expect(products.body[0].totalQuantity).toBe(5);
+    const f = await apiCall(dealer.token, "GET", `/api/farmers/${farmer.body.id}`);
+    expect(f.body.outstandingBalance).toBe(0);
   });
 });

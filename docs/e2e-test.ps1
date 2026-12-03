@@ -1,6 +1,6 @@
 # AgriDesk End-to-End Test Script
 # Black-box tests against the live running stack at http://127.0.0.1:8080
-# Run: pwsh -File c:\trial\docs\e2e-test.ps1
+# Run: pwsh -File docs/e2e-test.ps1
 #
 # Exits with non-zero code if any scenario fails.
 
@@ -64,6 +64,8 @@ function Invoke-Api {
         Headers = $headers
         UseBasicParsing = $true
     }
+    # PowerShell 7+: return non-2xx responses instead of throwing.
+    if ($PSVersionTable.PSVersion.Major -ge 7) { $params["SkipHttpErrorCheck"] = $true }
     if ($null -ne $Body) {
         $params["Body"] = ($Body | ConvertTo-Json -Depth 8 -Compress)
     }
@@ -201,7 +203,7 @@ $r = Invoke-Api -Method Post -Path "/api/auth/signup" -Body $weak
 Assert-Eq "A3 - Weak password returns 400" 400 $r.Status
 
 $badEmail = @{
-    shopName  = "X"; ownerName = "X"; phone = "1"
+    shopName  = "X"; ownerName = "X"; phone = "9000000003"
     email     = "not-email"
     password  = "secret123"
 }
@@ -315,15 +317,16 @@ $r = Invoke-Api -Method Post -Path "/api/bills" -Token $tokenA -Body $bill2
 Assert-Eq "B4 - Second bill number is B-0002" "B-0002" $r.Body.billNo
 $billIdB = $r.Body.id
 
-# Delete bill 2 => farmer balance reduces back to 2100 (was 2100 + 105)
+# Cancel bill 2 (DELETE cancels; the serial is kept) => farmer balance reverts
 $creditFromBill2 = [double]$r.Body.creditAmount
 $balanceBeforeDel = (Invoke-Api -Method Get -Path "/api/farmers" -Token $tokenA).Body |
                     Where-Object { $_.id -eq $farmerA } | ForEach-Object { $_.outstandingBalance }
 $r = Invoke-Api -Method Delete -Path "/api/bills/$billIdB" -Token $tokenA
-Assert-Eq "B7 - Delete bill returns 200" 200 $r.Status
+Assert-Eq "B7 - Cancel bill returns 200" 200 $r.Status
+Assert-Eq "B7 - Cancelled bill status" "cancelled" $r.Body.status
 $balanceAfterDel = (Invoke-Api -Method Get -Path "/api/farmers" -Token $tokenA).Body |
                    Where-Object { $_.id -eq $farmerA } | ForEach-Object { $_.outstandingBalance }
-Assert-Eq "B7 - Farmer balance reverted on bill delete" ($balanceBeforeDel - $creditFromBill2) $balanceAfterDel
+Assert-Eq "B7 - Farmer balance reverted on bill cancel" ($balanceBeforeDel - $creditFromBill2) $balanceAfterDel
 
 Section "Ledger"
 $startBal = (Invoke-Api -Method Get -Path "/api/farmers" -Token $tokenA).Body |
@@ -409,11 +412,13 @@ Assert-Eq "SE6 - Dealer B cannot delete dealer A's bill (404)" 404 $r.Status
 
 # Dealer B should NOT be able to remove dealer A's staff
 $r = Invoke-Api -Method Delete -Path "/api/settings/staff/$staffId" -Token $tokenB
-Assert-Eq "SE7 - Dealer B cannot remove dealer A's staff (403)" 403 $r.Status
+Assert-Eq "SE7 - Dealer B cannot remove dealer A's staff (404)" 404 $r.Status
 
 Section "Payment"
 $r = Invoke-Api -Method Post -Path "/api/payment/create-order" -Token $tokenA
-Assert-Eq "P1 - create-order returns 503 when Razorpay not configured" 503 $r.Status
+# 503 = keys not configured (dev). 502 = keys configured but Razorpay refused them (dummy/test keys).
+# 200 = real test keys. Anything else (401/500) is a bug.
+Assert-Eq "P1 - create-order answers 200/502/503 (no 500)" $true (@(200, 502, 503) -contains $r.Status)
 
 $r = Invoke-Api -Method Post -Path "/api/payment/verify" -Token $tokenA -Body @{
     razorpayOrderId = "order_X"; razorpayPaymentId = "pay_X"; razorpaySignature = "deadbeef"

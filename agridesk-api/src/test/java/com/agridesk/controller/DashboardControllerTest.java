@@ -50,7 +50,7 @@ class DashboardControllerTest extends AbstractIntegrationTest {
         MvcResult fr = mockMvc.perform(post("/api/farmers")
                         .header("Authorization", dealer.bearer())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(helpers.toJson(Map.of("name", "F1", "phone", "1"))))
+                        .content(helpers.toJson(Map.of("name", "F1", "phone", "9800000001"))))
                 .andReturn();
         String farmerId = helpers.tree(fr.getResponse().getContentAsString()).get("id").asText();
 
@@ -64,6 +64,12 @@ class DashboardControllerTest extends AbstractIntegrationTest {
                         .content(helpers.toJson(productBody)))
                 .andReturn();
         String productId = helpers.tree(pr.getResponse().getContentAsString()).get("id").asText();
+
+        mockMvc.perform(post("/api/stock")
+                        .header("Authorization", dealer.bearer())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(helpers.toJson(Map.of("productId", productId, "quantity", 10.0, "costPrice", 50.0, "sellingPrice", 500.0))))
+                .andExpect(status().isOk());
 
         Map<String, Object> bill = Map.of(
                 "farmerId", farmerId, "method", "cash", "paidAmount", 0.0,
@@ -95,7 +101,7 @@ class DashboardControllerTest extends AbstractIntegrationTest {
         for (int i = 0; i < 7; i++) {
             farmerRepository.save(Farmer.builder()
                     .name("F" + i).phone("p" + i)
-                    .outstandingBalance(100.0 + i)
+                    .outstandingBalance(java.math.BigDecimal.valueOf(100.0 + i))
                     .dealer(d).build());
         }
 

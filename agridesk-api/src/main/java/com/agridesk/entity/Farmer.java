@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.UuidGenerator;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -30,9 +31,10 @@ public class Farmer {
     private String village;
     private String crops;
 
-    @Column(nullable = false)
+    /** Written only by FarmerRepository.adjustBalance (atomic); entity updates never touch it. */
+    @Column(nullable = false, precision = 12, scale = 2, updatable = false)
     @Builder.Default
-    private Double outstandingBalance = 0.0;
+    private BigDecimal outstandingBalance = BigDecimal.ZERO;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "dealer_id", nullable = false)

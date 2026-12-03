@@ -11,7 +11,7 @@ export default function BillingLoading() {
         <Skeleton className="h-10 w-72" />
         <Skeleton className="h-10 w-32" />
       </div>
-      <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
+      <div className="rounded-xl border bg-card shadow-sm">
         <div className="p-4 space-y-4">
           {Array.from({ length: 5 }).map((_, i) => (
             <div key={i} className="flex items-center justify-between">

@@ -41,9 +41,9 @@ class SecurityTest extends AbstractIntegrationTest {
         Map<String, Object> body = Map.of(
                 "shopName", "S",
                 "ownerName", "O",
-                "phone", "1",
+                "phone", "9800000001",
                 "email", "pub-" + System.nanoTime() + "@test.com",
-                "password", "secret123"
+                "password", "secret1234"
         );
         mockMvc.perform(post("/api/auth/signup")
                         .contentType(MediaType.APPLICATION_JSON)

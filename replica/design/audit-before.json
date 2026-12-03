@@ -1,0 +1,12 @@
+{
+  "_about": "Colours the current UI actually uses (globals.css + hard-coded Tailwind classes), before the refinement.",
+  "color": {
+    "bg": "#f8faf8", "surface": "#ffffff", "text": "#0f1a0f",
+    "text-muted-token": "#64746b", "text-gray-400": "#9ca3af", "text-gray-500": "#6b7280",
+    "destructive": "#ef4444", "input-border": "#e2e8e2", "amber-600": "#d97706", "green-600": "#16a34a"
+  },
+  "pairs": [
+    ["text", "bg"], ["text-muted-token", "bg"], ["text-gray-400", "surface"], ["text-gray-500", "surface"],
+    ["destructive", "surface"], ["amber-600", "surface"], ["green-600", "surface"], ["input-border", "surface", "ui"]
+  ]
+}

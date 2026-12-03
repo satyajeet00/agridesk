@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 public record StaffRequest(
-        @NotBlank String name,
-        @Email @NotBlank String email,
-        @NotBlank @Size(min = 6) String password
+        @NotBlank @Size(max = 120) String name,
+        @Email @NotBlank @Size(max = 254) String email,
+        @NotBlank @Size(min = 8, max = 72) String password
 ) {}

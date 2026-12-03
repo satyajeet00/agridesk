@@ -11,7 +11,7 @@ export default function DashboardLoading() {
 
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
-          <Card key={i} className="shadow-sm border-gray-200">
+          <Card key={i} className="shadow-sm">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div className="space-y-2">
@@ -27,7 +27,7 @@ export default function DashboardLoading() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-5">
-        <Card className="lg:col-span-2 shadow-sm border-gray-200">
+        <Card className="lg:col-span-2 shadow-sm">
           <CardHeader className="pb-2">
             <Skeleton className="h-5 w-40" />
           </CardHeader>
@@ -47,7 +47,7 @@ export default function DashboardLoading() {
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-3 shadow-sm border-gray-200">
+        <Card className="lg:col-span-3 shadow-sm">
           <CardHeader className="pb-2">
             <Skeleton className="h-5 w-40" />
           </CardHeader>

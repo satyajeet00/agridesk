@@ -1,5 +1,7 @@
 package com.agridesk.service;
 
+import com.agridesk.common.ApiException;
+import com.agridesk.common.Phones;
 import com.agridesk.dto.settings.DealerResponse;
 import com.agridesk.dto.settings.DealerUpdateRequest;
 import com.agridesk.dto.settings.StaffRequest;
@@ -14,7 +16,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -26,27 +27,24 @@ public class SettingsService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
+    @Transactional(readOnly = true)
     public DealerResponse getDealer() {
-        Dealer dealer = dealerRepository.findById(CurrentUser.dealerId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "dealer_not_found"));
-        return DealerResponse.from(dealer);
+        return DealerResponse.from(dealer());
     }
 
     @Transactional
     public DealerResponse updateDealer(DealerUpdateRequest req) {
-        Dealer dealer = dealerRepository.findById(CurrentUser.dealerId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "dealer_not_found"));
-
-        dealer.setShopName(req.shopName());
-        if (req.phone() != null) dealer.setPhone(req.phone());
-        dealer.setEmail(req.email());
-        dealer.setAddress(req.address());
-        dealer.setGstin(req.gstin());
+        Dealer dealer = dealer();
+        dealer.setShopName(req.shopName().trim());
+        if (req.phone() != null && !req.phone().isBlank()) dealer.setPhone(Phones.normalize(req.phone()));
+        dealer.setEmail(AuthService.normalizeEmail(FarmerService.blankToNull(req.email())));
+        dealer.setAddress(FarmerService.blankToNull(req.address()));
+        dealer.setGstin(FarmerService.blankToNull(req.gstin()));
         if (req.language() != null) dealer.setLanguage(req.language());
-
-        return DealerResponse.from(dealerRepository.save(dealer));
+        return DealerResponse.from(dealer);
     }
 
+    @Transactional(readOnly = true)
     public List<StaffResponse> listStaff() {
         return userRepository.findByDealer_IdOrderByCreatedAtAsc(CurrentUser.dealerId())
                 .stream().map(StaffResponse::from).toList();
@@ -54,17 +52,16 @@ public class SettingsService {
 
     @Transactional
     public StaffResponse addStaff(StaffRequest req) {
-        if (userRepository.existsByEmail(req.email())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "email_already_exists");
+        String email = AuthService.normalizeEmail(req.email());
+        if (userRepository.existsByEmail(email)) {
+            throw new ApiException(HttpStatus.CONFLICT, "email_already_exists");
         }
-        Dealer dealer = dealerRepository.findById(CurrentUser.dealerId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "dealer_not_found"));
         User user = User.builder()
-                .name(req.name())
-                .email(req.email())
+                .name(req.name().trim())
+                .email(email)
                 .password(passwordEncoder.encode(req.password()))
                 .role("staff")
-                .dealer(dealer)
+                .dealer(dealer())
                 .build();
         return StaffResponse.from(userRepository.save(user));
     }
@@ -72,13 +69,16 @@ public class SettingsService {
     @Transactional
     public void removeStaff(String id) {
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "user_not_found"));
-        if (!user.getDealer().getId().equals(CurrentUser.dealerId())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "not_allowed");
-        }
+                .filter(u -> u.getDealer().getId().equals(CurrentUser.dealerId()))
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "user_not_found"));
         if ("owner".equals(user.getRole())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "cannot_remove_owner");
+            throw new ApiException(HttpStatus.BAD_REQUEST, "cannot_remove_owner");
         }
         userRepository.delete(user);
+    }
+
+    private Dealer dealer() {
+        return dealerRepository.findById(CurrentUser.dealerId())
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "dealer_not_found"));
     }
 }
