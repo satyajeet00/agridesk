@@ -96,7 +96,7 @@ const hi = {
     compareTag: "बही-खाता से आगे",
     compareTitle: "कॉपी-रजिस्टर की परेशानी, अब नहीं",
     compareBefore: "रजिस्टर में",
-    compareAfter: "AgriDesk में",
+    compareAfter: "Beejaank में",
     compareRows: [
       ["उधारी के पन्ने ढूँढने में समय जाता है", "किसान का नाम लिखें, पूरा खाता सामने"],
       ["जोड़-घटाव में गलती, बहस", "हर बिल और भुगतान का हिसाब अपने-आप"],
@@ -219,7 +219,7 @@ const en: AuthMessages = {
     compareTag: "Beyond the notebook",
     compareTitle: "No more register-book headaches",
     compareBefore: "In the register",
-    compareAfter: "In AgriDesk",
+    compareAfter: "In Beejaank",
     compareRows: [
       ["Hunting through pages for a farmer's credit", "Type the name, see the whole account"],
       ["Adding-up mistakes and arguments", "Every bill and payment totals itself"],
@@ -340,7 +340,7 @@ const mr: AuthMessages = {
     compareTag: "वहीच्या पुढे",
     compareTitle: "वही-रजिस्टरचा त्रास, आता नाही",
     compareBefore: "वहीत",
-    compareAfter: "AgriDesk मध्ये",
+    compareAfter: "Beejaank मध्ये",
     compareRows: [
       ["उधारीची पाने शोधण्यात वेळ जातो", "शेतकऱ्याचे नाव टाका, पूर्ण खाते समोर"],
       ["बेरीज-वजाबाकीत चुका, वाद", "प्रत्येक बिल आणि पेमेंटचा हिशोब आपोआप"],

@@ -21,7 +21,7 @@ export function StatCard({
     <div className="flex items-center justify-between gap-3">
       <div className="min-w-0">
         <p className="text-sm font-medium text-muted-foreground">{label}</p>
-        <p className={cn("tabular mt-1 truncate text-2xl font-bold sm:text-3xl", t.value)}>{value}</p>
+        <p className={cn("tabular mt-1 text-xl font-bold leading-tight break-words @[15rem]:text-2xl @[19rem]:text-3xl", t.value)}>{value}</p>
         {sublabel && <p className="mt-1 text-xs text-muted-foreground">{sublabel}</p>}
       </div>
       <div className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl", t.chip)}>
@@ -29,7 +29,7 @@ export function StatCard({
       </div>
     </div>
   );
-  const cls = "block rounded-xl border bg-card p-5 shadow-sm transition-shadow";
+  const cls = "@container block rounded-xl border bg-card p-5 shadow-sm transition-shadow";
   return href ? (
     <Link href={href} className={cn(cls, "hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/50 outline-none")}>{body}</Link>
   ) : (

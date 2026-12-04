@@ -28,7 +28,7 @@ function PhoneMock() {
         <div className="mx-auto mt-2 h-1.5 w-16 rounded-full bg-foreground/80" />
         <div className="space-y-3 p-4 pt-3">
           <div className="flex items-center justify-between rounded-xl bg-sidebar px-3 py-2.5">
-            <Logo tone="dark" size="sm" className="[&>span:last-child]:text-sm" />
+            <Logo tone="dark" size="sm" className="[&>span:last-child>span]:text-sm" />
             <span className="truncate pl-2 text-[10px] text-sidebar-muted">{t.mockShop}</span>
           </div>
           <div className="grid grid-cols-2 gap-2">
@@ -146,7 +146,7 @@ export default function LandingPage() {
         </div>
       </header>
 
-      {/* Register vs AgriDesk */}
+      {/* Register vs Beejaank */}
       <section className="bg-sidebar py-20 text-sidebar-foreground md:py-24">
         <div className="mx-auto max-w-5xl px-4 sm:px-6">
           <p className="text-sm font-semibold uppercase tracking-wide text-sidebar-primary">{t.compareTag}</p>
@@ -290,7 +290,7 @@ export default function LandingPage() {
             <Logo size="sm" />
             <p className="text-sm text-muted-foreground">{t.footerTag}</p>
           </div>
-          <p className="text-sm text-muted-foreground">&copy; {new Date().getFullYear()} AgriDesk. {t.madeIn}</p>
+          <p className="text-sm text-muted-foreground">&copy; {new Date().getFullYear()} Beejaank. {t.madeIn}</p>
         </div>
       </footer>
     </div>

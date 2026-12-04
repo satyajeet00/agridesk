@@ -12,12 +12,12 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 @OpenAPIDefinition(
         info = @Info(
-                title = "AgriDesk API",
+                title = "Beejaank API",
                 version = "v1",
                 description = """
                         Multi-tenant SaaS backend for Indian agri-input dealers.
 
-                        AgriDesk gives fertilizer / pesticide / seed shop owners a Hindi-first
+                        Beejaank gives fertilizer / pesticide / seed shop owners a Hindi-first
                         digital ledger to manage farmer credit (udhari), stock with expiry tracking,
                         and GST-compliant billing — for ₹499/month.
 
@@ -29,7 +29,7 @@ import org.springframework.context.annotation.Configuration;
                         embedded in the JWT. There is no way to read or write another dealer's
                         data, even with a tampered request body.
                         """,
-                contact = @Contact(name = "AgriDesk", url = "https://github.com/satyajeet00/agridesk"),
+                contact = @Contact(name = "Beejaank", url = "https://github.com/satyajeet00/agridesk"),
                 license = @License(name = "MIT", url = "https://github.com/satyajeet00/agridesk/blob/main/LICENSE")
         ),
         servers = {

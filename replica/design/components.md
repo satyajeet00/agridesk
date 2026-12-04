@@ -35,3 +35,24 @@ DeleteConfirm    AlertDialog, destructive confirm, describes consequence (cancel
 Toast (sonner)   success / error; error text always from lib/errors.ts (never raw codes)
 Nav              sidebar (desktop) + sheet (mobile), active = sidebar-accent; owner-only items hidden for staff
 TrialBanner      warning (<= 5 days), expired (destructive) with upgrade CTA; driven by server subscriptionStatus
+
+## Sidebar (redesign 2026-12-04, farm palette)
+
+```
+Sidebar (SidebarBody: desktop aside w-72 and phone slide-out w-80 share one component)
+  parts     logo (lg, with बीजांक) · shop card · 2 action buttons · grouped nav · settings · user card
+  shop card initial avatar (sidebar-active bg), shop name (truncate + title), plan chip:
+            active = sage tint · trial / ≤5 days = wheat · expired = danger
+  actions   "नया बिल" primary (sidebar-primary, 48px, bold) · "पैसे मिले" outline (white/20), both icon + word
+  nav       groups दुकान (Dashboard, Billing, Stock) and हिसाब (Farmers, Credit ledger); label 12px caps sage
+  item      48px min height, 15px text, icon 20px always with a word
+            default on-sidebar/85 · hover white/8 · active sidebar-active pill (cream) + 4px wheat edge bar,
+            icon stroke 2.4 · focus-visible 2px sidebar-ring
+  badge     Stock only: low + expiring count, wheat bg / on-wheat text, sr-only "N items need attention";
+            refreshed at most once a minute on navigation; hidden at 0 or on error
+  footer    settings item · user card (initials, full name, owner/staff, language switch full width,
+            labelled sign-out button)
+  texture   FieldRows pattern at sidebar-primary/10 + soft glow, decorative (aria-hidden)
+  a11y      <nav aria-label>, aria-current="page", every control a real link/button, keyboard order top→bottom
+  tokens    sidebar, sidebar-active(+foreground), wheat(+foreground), sidebar-muted (sage), sidebar-primary
+```

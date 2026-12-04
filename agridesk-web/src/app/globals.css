@@ -48,6 +48,13 @@
   --color-info-soft: var(--info-soft);
   --color-whatsapp: var(--whatsapp);
   --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-active-foreground: var(--sidebar-active-foreground);
+  --color-wheat: var(--wheat);
+  --color-wheat-foreground: var(--wheat-foreground);
+  --color-wheat-soft: var(--wheat-soft);
+  --color-wheat-soft-foreground: var(--wheat-soft-foreground);
+  --color-soil: var(--soil);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -62,8 +69,8 @@
 }
 
 :root {
-  /* Values from replica/design/tokens.json (0 WCAG AA failures, see contrast.py). */
-  --background: #f6f8f6;
+  /* Values from replica/design/tokens.json (farm palette, 0 WCAG AA failures, see contrast.py). */
+  --background: #faf7ef; /* paper cream: a ledger page */
   --foreground: #0f1a12;
   --card: #ffffff;
   --card-foreground: #0f1a12;
@@ -74,8 +81,8 @@
   --primary-foreground: #ffffff;
   --secondary: #e8f5ec;
   --secondary-foreground: #14532d;
-  --muted: #eff3ef;
-  --muted-foreground: #526157;
+  --muted: #f3eee1;
+  --muted-foreground: #6b5638; /* soil brown */
   --accent: #e8f5ec;
   --accent-foreground: #14532d;
   --destructive: #b91c1c;
@@ -90,8 +97,8 @@
   --info: #1d4ed8;
   --info-soft: #eaf0fd;
   --whatsapp: #0f7a40;
-  --border: #dfe6df;
-  --input: #7d8a80;
+  --border: #e7dfcc;
+  --input: #857a66;
   --ring: #15803d;
   --chart-1: #15803d;
   --chart-2: #0891b2;
@@ -101,12 +108,19 @@
   --radius: 0.625rem;
   --sidebar: #052e16;
   --sidebar-foreground: #dcfce7;
-  --sidebar-muted: #86efac;
+  --sidebar-muted: #b9d7b0; /* sage */
   --sidebar-primary: #4ade80;
   --sidebar-primary-foreground: #052e16;
   --sidebar-accent: #14532d;
   --sidebar-accent-foreground: #ffffff;
   --sidebar-border: #14532d;
+  --sidebar-active: #faf7ef;
+  --sidebar-active-foreground: #14532d;
+  --wheat: #d4a017;
+  --wheat-foreground: #2b1d05;
+  --wheat-soft: #fbf0d2;
+  --wheat-soft-foreground: #7a5606;
+  --soil: #6b4f2a;
   --sidebar-ring: #4ade80;
 }
 

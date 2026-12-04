@@ -56,7 +56,7 @@ export default function UpgradePage() {
         key: order.keyId,
         amount: order.amount,
         currency: order.currency,
-        name: "AgriDesk",
+        name: "Beejaank",
         description: t.upgrade.checkoutDesc,
         order_id: order.orderId,
         prefill: { email: session.email, name: session.name },

@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 const SIZES = { sm: "h-8 w-8", md: "h-9 w-9", lg: "h-11 w-11", xl: "h-14 w-14" } as const;
 
-/** AgriDesk mark: a seedling growing out of an open account book. Drawn in-house. */
+/** Beejaank (बीजांक = seed + figures) mark: a seedling growing out of an open account book. Drawn in-house. */
 export function BrandMark({ size = "md", className }: { size?: keyof typeof SIZES; className?: string }) {
   const id = useId();
   return (
@@ -31,9 +31,14 @@ export function Logo({
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
       <BrandMark size={size} />
-      <span className={cn(text, "tracking-tight", tone === "dark" ? "text-white" : "text-foreground")}>
-        <span className="font-semibold">Agri</span>
-        <span className={cn("font-extrabold", tone === "dark" ? "text-sidebar-primary" : "text-primary")}>Desk</span>
+      <span className="flex flex-col leading-none">
+        <span className={cn(text, "tracking-tight", tone === "dark" ? "text-white" : "text-foreground")}>
+          <span className="font-semibold">Beej</span>
+          <span className={cn("font-extrabold", tone === "dark" ? "text-sidebar-primary" : "text-primary")}>aank</span>
+        </span>
+        {(size === "lg" || size === "xl") && (
+          <span className={cn("mt-1 text-sm font-semibold", tone === "dark" ? "text-sidebar-muted" : "text-muted-foreground")} lang="hi">बीजांक</span>
+        )}
       </span>
     </span>
   );

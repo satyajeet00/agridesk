@@ -55,3 +55,14 @@ Harder than expected: the atomic update skips Hibernate's in-memory copy, and `r
 - Today's / this month's sales are owner-only: API returns null for staff (`DashboardControllerTest.salesTotals_areOwnerOnly`), dashboard hides the cards.
 - Caught by E2E: form column covered the desktop language switcher (fixed with z-index).
 - Backend 96/96, Playwright 28/28.
+
+## 2026-12-04 — Renamed AgriDesk → Beejaank (बीजांक)
+- Name research: `reports/Agri dealer app name research.md` (one level up, in ~/Projects). "AgriDesk" clashed with a same-niche product.
+- Wordmark "Beej|aank" (seed | figures), Devanagari बीजांक under the large logo; page title, landing, invoices, WhatsApp texts, Razorpay checkout name, README, docs, OpenAPI title.
+- Internal identifiers unchanged on purpose: Java package `com.agridesk`, folder/repo names, DB names, localStorage keys.
+
+## 2026-12-04 — Sidebar redesign + farm palette
+- Tokens: paper-cream background, soil-brown muted text, wheat gold (+soft), sage sidebar text, cream active pill. contrast.py: 29 pairs, 0 AA failures.
+- Sidebar (shared desktop/phone): logo with बीजांक, shop card with plan chip, two big actions (नया बिल in wheat gold, पैसे मिले), groups दुकान/हिसाब, 48px items, Stock badge (low + expiring), settings + user card with language switch and labelled sign-out, field-row texture. Spec in replica/design/components.md.
+- Found while checking screenshots: short screens hid the second menu group (fixed: whole menu scrolls); wider sidebar truncated dashboard amounts (fixed: container-query font sizes, no truncation).
+- Dashboard "take payment" wording aligned to पैसे मिले. Playwright 28/28.

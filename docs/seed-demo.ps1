@@ -1,4 +1,4 @@
-﻿# AgriDesk Demo Seeding Script
+﻿# Beejaank Demo Seeding Script
 # Populates the running backend with realistic Indian agri-input dealer data
 # so the Loom recording, screenshots, and live demos look like a real dealer's
 # shop, not an empty schema.
@@ -100,7 +100,7 @@ function Require-Ok($resp, $what) {
 # 0. Pre-flight
 # ============================================================================
 Write-Host ""
-Write-Host "AgriDesk Demo Seeder" -ForegroundColor Yellow
+Write-Host "Beejaank Demo Seeder" -ForegroundColor Yellow
 Write-Host "Target: $BaseUrl" -ForegroundColor Yellow
 Write-Host "Dealer: $DealerEmail / $DealerPassword" -ForegroundColor Yellow
 

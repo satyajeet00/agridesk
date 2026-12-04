@@ -5,7 +5,7 @@
 
 ## Context
 
-AgriDesk is a multi-tenant SaaS — every dealer is one tenant, and dealer A
+Beejaank is a multi-tenant SaaS — every dealer is one tenant, and dealer A
 must never read, write, or even infer the existence of dealer B's data.
 Three common shapes for this exist:
 

@@ -21,7 +21,7 @@ JWT in `localStorage`, key `agridesk.session`, attached by the custom
 
 ## Reasons
 
-- **No server-side state.** AgriDesk's API instance count can scale up and
+- **No server-side state.** Beejaank's API instance count can scale up and
   down on Render without any session-store coordination. Cheaper, simpler.
 - **CORS simplicity.** Bearer tokens with `Authorization` headers are
   straightforward; cookie-based auth requires `SameSite`, `Secure`,

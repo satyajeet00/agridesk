@@ -1,6 +1,6 @@
 # agridesk-web
 
-Next.js 16 (App Router) + TypeScript frontend for AgriDesk. Hindi-first UI
+Next.js 16 (App Router) + TypeScript frontend for Beejaank. Hindi-first UI
 with English toggle, talks to `agridesk-api` over a custom client-side
 session.
 

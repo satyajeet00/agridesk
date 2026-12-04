@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Deep validation probes for the AgriDesk API: money, stock, concurrency, tenancy,
+Deep validation probes for the Beejaank API: money, stock, concurrency, tenancy,
 roles, the subscription gate, input hygiene, webhooks and error handling.
 
 Usage: python3 docs/deep-validation.py [BASE_URL] [--pg-container NAME --pg-db DB]

@@ -1,4 +1,4 @@
-# AgriDesk — High-Level Design
+# Beejaank — High-Level Design
 
 **Version:** 1.0
 **Date:** 2026-05-26
@@ -9,7 +9,7 @@
 
 ## 1. Context and Goals
 
-AgriDesk is a single-tenant SaaS application that lets Indian agri-input dealers (fertilizer, pesticide, seed shop owners) manage their day-to-day shop operations from a phone or a browser.
+Beejaank is a single-tenant SaaS application that lets Indian agri-input dealers (fertilizer, pesticide, seed shop owners) manage their day-to-day shop operations from a phone or a browser.
 
 ### Primary pain point
 Indian agri-input dealers extend large amounts of credit (`udhari`) to farmers, often without any system of record. Pen-and-paper or memory-based tracking leads to forgotten debts, disputes, and working-capital pressure when the dealer needs to pay suppliers.
@@ -666,7 +666,7 @@ Rationale:
 | Day | Work |
 | --- | --- |
 | 1 | Add `output: 'export'` to [next.config.ts](../agridesk-web/next.config.ts); run `npm run build`; confirm `out/` is fully static. |
-| 2 | `npm install @capacitor/core @capacitor/cli @capacitor/android`; `npx cap init "AgriDesk" "in.agridesk.app" --web-dir=out`; `npx cap add android`. |
+| 2 | `npm install @capacitor/core @capacitor/cli @capacitor/android`; `npx cap init "Beejaank" "in.beejaank.app" --web-dir=out`; `npx cap add android`. |
 | 3 | Mobile-only UX fixes — Android hardware back button (Capacitor `App` plugin), keyboard avoidance for input fields, WhatsApp deep-link via `App.openUrl()`, add `capacitor://localhost` to backend CORS. |
 | 4 | Open `android/` in Android Studio; emulator run + real Redmi/Realme test of all key flows. |
 | 5 | Generate signing key; build signed AAB (`./gradlew bundleRelease`); Google Play Console account ($25 one-time + KYC); upload AAB; submit listing. |
@@ -726,7 +726,7 @@ analysis can't be retrofitted:
 | Support volume | WhatsApp messages from dealer per week | sustained <3/week per dealer |
 | Feature requests | Logged per dealer; top 3 across cohort = v1.1 backlog | informs roadmap |
 | Month-3 conversion intent | "Would you pay ₹499 today?" asked directly | ≥7 of 10 yes |
-| NPS-ish | "Would you recommend AgriDesk to another dealer?" | ≥7 of 10 yes |
+| NPS-ish | "Would you recommend Beejaank to another dealer?" | ≥7 of 10 yes |
 
 ### Decision tree at Month 6
 
@@ -790,7 +790,7 @@ importantly: 10 real data points on product fit.
 | Term | Meaning |
 | --- | --- |
 | Dealer | Tenant of the system — a single agri-input shop owner |
-| Udhari | Hindi for "credit extended to a customer"; the central pain point AgriDesk solves |
+| Udhari | Hindi for "credit extended to a customer"; the central pain point Beejaank solves |
 | Farmer | A customer of the dealer; receives credit and bills |
 | Stock batch | A specific lot of a product with its own quantity, cost price, and expiry |
 | Bill | A sale transaction with one or more line items; can be paid in full, partially, or fully on credit |

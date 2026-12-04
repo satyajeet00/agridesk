@@ -5,7 +5,7 @@
 
 ## Context
 
-The original AgriDesk prototype shipped on a Node.js + Next.js fullstack
+The original Beejaank prototype shipped on a Node.js + Next.js fullstack
 stack. After the MVP was usable, I considered three options for the
 production rewrite:
 
@@ -22,7 +22,7 @@ reference.
 ## Reasons
 
 - **Hireability.** Spring + Postgres is the most common production stack
-  in India's Tier-1 SaaS / fintech sector. Building AgriDesk in it doubles
+  in India's Tier-1 SaaS / fintech sector. Building Beejaank in it doubles
   as portfolio prep for backend roles.
 - **Type system depth.** Records, sealed interfaces, generics, and bean
   validation make request/response DTOs and ledger math safer than the

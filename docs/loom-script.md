@@ -1,4 +1,4 @@
-# AgriDesk — 90-second Loom demo script
+# Beejaank — 90-second Loom demo script
 
 Aimed at a hiring manager scanning your GitHub. Hits product clarity,
 technical depth, and shipping discipline in 90 seconds.
@@ -17,7 +17,7 @@ technical depth, and shipping discipline in 90 seconds.
 
 ## Beat 1 — Hook (0:00 - 0:10)
 
-> "Hi, I'm Satyajeet. This is AgriDesk — a Hindi-first SaaS for India's
+> "Hi, I'm Satyajeet. This is Beejaank — a Hindi-first SaaS for India's
 > 4 million agri-input dealers, who still track farmer credit in paper
 > diaries. ₹499 a month, flat."
 

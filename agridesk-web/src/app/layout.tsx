@@ -21,9 +21,9 @@ const notoDevanagari = Noto_Sans_Devanagari({
 });
 
 export const metadata: Metadata = {
-  title: "AgriDesk - Smart Dukaan Management",
+  title: "Beejaank · बीजांक — खाद-बीज दुकान का हिसाब",
   description:
-    "Manage your agri-input shop - udhari, stock, billing - all from your phone.",
+    "Beejaank (बीजांक): udhari, GST bills and stock for fertilizer, seed and pesticide shops — on your phone, in Hindi, Marathi or English.",
 };
 
 export default function RootLayout({

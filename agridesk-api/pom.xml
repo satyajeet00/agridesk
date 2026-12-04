@@ -15,7 +15,7 @@
     <artifactId>agridesk-api</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>agridesk-api</name>
-    <description>AgriDesk Spring Boot REST API</description>
+    <description>Beejaank Spring Boot REST API</description>
 
     <properties>
         <java.version>17</java.version>
@@ -160,7 +160,7 @@
                 </executions>
                 <configuration>
                     <excludes>
-                        <exclude>com/agridesk/AgriDeskApplication.class</exclude>
+                        <exclude>com/agridesk/BeejaankApplication.class</exclude>
                         <exclude>com/agridesk/dto/**</exclude>
                         <exclude>com/agridesk/entity/**</exclude>
                     </excludes>

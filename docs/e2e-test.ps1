@@ -1,4 +1,4 @@
-# AgriDesk End-to-End Test Script
+# Beejaank End-to-End Test Script
 # Black-box tests against the live running stack at http://127.0.0.1:8080
 # Run: pwsh -File docs/e2e-test.ps1
 #
@@ -153,7 +153,7 @@ function Invoke-Preflight {
 
 # ---- run -------------------------------------------------------------------
 Write-Host ""
-Write-Host "AgriDesk E2E Test Script" -ForegroundColor Yellow
+Write-Host "Beejaank E2E Test Script" -ForegroundColor Yellow
 Write-Host "Target: $BaseUrl  Origin: $Origin" -ForegroundColor Yellow
 
 # Health check

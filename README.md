@@ -1,6 +1,8 @@
 <div align="center">
 
-# AgriDesk
+# Beejaank · बीजांक
+
+> बीज (seed) + अंक (figures): the account book for agri-input shops.
 
 **Smart dukaan management SaaS for Indian agri-input dealers — ₹499/month.**
 
@@ -28,10 +30,10 @@ in a notebook. Mistakes, lost diaries, and "bhool gaye" disputes cost them
 real money.
 
 Existing software is built for cities, runs in English, and assumes a
-chartered accountant. AgriDesk is built for the dealer himself — Hindi UI,
+chartered accountant. Beejaank is built for the dealer himself — Hindi UI,
 WhatsApp reminders, two-tap workflows, ₹499/month flat.
 
-## What AgriDesk does
+## What Beejaank does
 
 - **Farmer-level credit ledger** with running balances, payment history,
   and one-tap WhatsApp reminders.
@@ -229,7 +231,7 @@ pwsh -File docs/e2e-test.ps1
 ## Contributing / forking
 
 MIT licensed. If you fork it for your own SaaS, please rename and remove the
-"AgriDesk" trademark; the *code* is free, the *brand* is not.
+"Beejaank" trademark; the *code* is free, the *brand* is not.
 
 ## Author
 

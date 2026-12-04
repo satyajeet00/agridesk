@@ -1,6 +1,6 @@
 # agridesk-api
 
-Spring Boot 3.3.5 + Java 17 REST backend for AgriDesk. Multi-tenant SaaS
+Spring Boot 3.3.5 + Java 17 REST backend for Beejaank. Multi-tenant SaaS
 serving Indian agri-input dealers.
 
 > See [the root README](../README.md) for product context and

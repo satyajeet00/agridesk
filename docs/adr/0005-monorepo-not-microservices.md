@@ -5,7 +5,7 @@
 
 ## Context
 
-Three architectures were on the table for AgriDesk:
+Three architectures were on the table for Beejaank:
 
 1. **Modular monolith** — single Spring Boot service with controller →
    service → repository layers, one deployable artifact
@@ -41,7 +41,7 @@ cross-domain repository access.
 - A bug or memory leak in any domain affects the whole API. Mitigation:
   Spring's per-request thread-local state, plus Sentry / structured
   logging in roadmap to catch regressions early.
-- If AgriDesk ever needs language polyglot (e.g. Python ML for stock
+- If Beejaank ever needs language polyglot (e.g. Python ML for stock
   forecasting), that becomes its own service later — the existing API
   doesn't need to change.
 - The monorepo houses both `agridesk-api` (Java) and `agridesk-web`

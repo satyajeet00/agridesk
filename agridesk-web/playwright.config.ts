@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 /**
- * Playwright config for AgriDesk UI tests.
+ * Playwright config for Beejaank UI tests.
  *
  * Assumes both servers are already running:
  *  - Spring Boot backend at http://127.0.0.1:8080

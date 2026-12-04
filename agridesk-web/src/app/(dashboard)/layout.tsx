@@ -80,7 +80,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </a>
         <Sidebar shopName={value.shopName} userName={value.session.name} role={value.session.role} />
         <MobileNav shopName={value.shopName} />
-        <main id="main" className="md:pl-64">
+        <main id="main" className="md:pl-72">
           <div className="mx-auto max-w-[1280px] space-y-5 p-4 sm:p-5 md:p-8">
             <TrialBanner dealer={dealer} isOwner={value.isOwner} />
             {children}

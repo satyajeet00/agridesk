@@ -102,7 +102,7 @@ const hi = {
     methodCredit: "उधारी",
     balanceDue: "बाकी / Balance due",
     inWords: "राशि शब्दों में / Amount in words:",
-    thanks: "धन्यवाद! · AgriDesk से बनाया गया",
+    thanks: "धन्यवाद! · Beejaank से बनाया गया",
     signature: "हस्ताक्षर / Signature",
   },
   ledger: {
@@ -249,7 +249,7 @@ const en: BillingMessages = {
     methodCredit: "Credit",
     balanceDue: "Balance due",
     inWords: "Amount in words:",
-    thanks: "Thank you! · Made with AgriDesk",
+    thanks: "Thank you! · Made with Beejaank",
     signature: "Signature",
   },
   ledger: {
@@ -394,7 +394,7 @@ const mr: BillingMessages = {
     methodCredit: "उधारी",
     balanceDue: "बाकी / Balance due",
     inWords: "रक्कम अक्षरी / Amount in words:",
-    thanks: "धन्यवाद! · AgriDesk वापरून बनवले",
+    thanks: "धन्यवाद! · Beejaank वापरून बनवले",
     signature: "सही / Signature",
   },
   ledger: {
