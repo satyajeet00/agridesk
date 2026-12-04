@@ -66,3 +66,10 @@ Harder than expected: the atomic update skips Hibernate's in-memory copy, and `r
 - Sidebar (shared desktop/phone): logo with बीजांक, shop card with plan chip, two big actions (नया बिल in wheat gold, पैसे मिले), groups दुकान/हिसाब, 48px items, Stock badge (low + expiring), settings + user card with language switch and labelled sign-out, field-row texture. Spec in replica/design/components.md.
 - Found while checking screenshots: short screens hid the second menu group (fixed: whole menu scrolls); wider sidebar truncated dashboard amounts (fixed: container-query font sizes, no truncation).
 - Dashboard "take payment" wording aligned to पैसे मिले. Playwright 28/28.
+
+## 2026-12-04 — Go-live prep for the first customer
+- Admin ops (off unless ADMIN_TOKEN ≥ 32 chars; wrong/missing token → 404): extend plan by N days (manual UPI payment), reset password. `ops/admin.sh paid|reset`. Tests: AdminOpsTest (4).
+- `ops/backup.sh`: pg_dump of the live DB to ~/beejaank-backups (keeps 30). Not yet run: pg_dump not installed locally.
+- render.yaml now targets Neon (DATABASE_URL/USERNAME/PASSWORD entered in Render), generates JWT_SECRET and ADMIN_TOKEN, pool 5.
+- /privacy and /terms (English, DPDP Act 2023 framing; placeholders for operator name, email, city in app/(legal)/legal.tsx); linked from footer and signup.
+- Backend 100/100, Playwright 28/28.

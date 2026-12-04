@@ -1,12 +1,12 @@
-# Render Blueprint for the API + managed Postgres. The web app deploys to Vercel
-# (root directory: agridesk-web, env NEXT_PUBLIC_API_URL=https://<api host>).
+# Render Blueprint for the Beejaank API. The database is Neon (Postgres, region: AWS Singapore);
+# the web app deploys to Vercel (root directory: agridesk-web, env NEXT_PUBLIC_API_URL=https://<api host>).
 services:
   - type: web
-    name: agridesk-api
+    name: beejaank-api
     runtime: docker
     rootDir: agridesk-api
     dockerfilePath: ./Dockerfile
-    plan: starter
+    plan: starter          # always on; the free plan sleeps and makes the first request of the day slow
     region: singapore
     healthCheckPath: /actuator/health
     envVars:
@@ -14,28 +14,24 @@ services:
         value: prod
       - key: JWT_SECRET
         generateValue: true
-      # The JDBC URL is built from these in application-prod.yml (no manual DATABASE_URL needed).
-      - key: DATABASE_HOST
-        fromDatabase: { name: agridesk-db, property: host }
-      - key: DATABASE_PORT
-        fromDatabase: { name: agridesk-db, property: port }
-      - key: DATABASE_NAME
-        fromDatabase: { name: agridesk-db, property: database }
+      # Founder operations (ops/admin.sh). Copy the generated value into ~/.beejaank-admin on your Mac.
+      - key: ADMIN_TOKEN
+        generateValue: true
+      # From the Neon console, "Connection details", with connection pooling OFF (direct host):
+      #   jdbc:postgresql://<ep-...>.ap-southeast-1.aws.neon.tech/neondb?sslmode=require
+      - key: DATABASE_URL
+        sync: false
       - key: DATABASE_USERNAME
-        fromDatabase: { name: agridesk-db, property: user }
+        sync: false
       - key: DATABASE_PASSWORD
-        fromDatabase: { name: agridesk-db, property: password }
+        sync: false
+      - key: DB_POOL_SIZE
+        value: "5"
       - key: CORS_ORIGINS
-        sync: false   # e.g. https://agridesk.in,https://www.agridesk.in (comma-separated, no trailing slash)
+        sync: false   # e.g. https://beejaank.in,https://www.beejaank.in (comma-separated, no trailing slash)
       - key: RAZORPAY_KEY_ID
         sync: false
       - key: RAZORPAY_KEY_SECRET
         sync: false
       - key: RAZORPAY_WEBHOOK_SECRET
         sync: false
-
-databases:
-  - name: agridesk-db
-    databaseName: agridesk
-    region: singapore
-    plan: basic-256mb

@@ -92,7 +92,8 @@ public class SecurityConfig {
                 .formLogin(AbstractHttpConfigurer::disable)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> {
-                    auth.requestMatchers("/api/auth/signup", "/api/auth/login", "/api/payment/webhook").permitAll();
+                    // /api/admin/** checks its own X-Admin-Token (see AdminController).
+                    auth.requestMatchers("/api/auth/signup", "/api/auth/login", "/api/payment/webhook", "/api/admin/**").permitAll();
                     if (h2Console) auth.requestMatchers("/h2-console/**").permitAll();
                     auth.requestMatchers(
                             "/v3/api-docs", "/v3/api-docs/**", "/v3/api-docs.yaml",

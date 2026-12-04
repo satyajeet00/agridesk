@@ -2,7 +2,7 @@
 # Required env: DATABASE_HOST (+ optional DATABASE_PORT, DATABASE_NAME) or a full
 #               DATABASE_URL (jdbc:postgresql://host:5432/db), DATABASE_USERNAME,
 #               DATABASE_PASSWORD, JWT_SECRET (>= 32 random bytes), CORS_ORIGINS.
-# Optional env: RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, PORT.
+# Optional env: RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, PORT, ADMIN_TOKEN (32+ chars, enables /api/admin).
 spring:
   datasource:
     url: ${DATABASE_URL:jdbc:postgresql://${DATABASE_HOST}:${DATABASE_PORT:5432}/${DATABASE_NAME:agridesk}}
@@ -27,6 +27,8 @@ agridesk:
     secret: ${JWT_SECRET}
   cors:
     allowed-origins: ${CORS_ORIGINS}
+  # Founder operations (/api/admin/*). Off unless set to a random value of 32+ characters.
+  admin-token: ${ADMIN_TOKEN:}
 
 logging:
   level:

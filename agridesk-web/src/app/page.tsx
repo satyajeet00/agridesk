@@ -290,7 +290,13 @@ export default function LandingPage() {
             <Logo size="sm" />
             <p className="text-sm text-muted-foreground">{t.footerTag}</p>
           </div>
-          <p className="text-sm text-muted-foreground">&copy; {new Date().getFullYear()} Beejaank. {t.madeIn}</p>
+          <div className="flex flex-col items-center gap-2 md:items-end">
+            <nav aria-label="Legal" className="flex gap-4 text-sm">
+              <Link href="/privacy" className="text-muted-foreground hover:text-foreground hover:underline">Privacy</Link>
+              <Link href="/terms" className="text-muted-foreground hover:text-foreground hover:underline">Terms</Link>
+            </nav>
+            <p className="text-sm text-muted-foreground">&copy; {new Date().getFullYear()} Beejaank. {t.madeIn}</p>
+          </div>
         </div>
       </footer>
     </div>

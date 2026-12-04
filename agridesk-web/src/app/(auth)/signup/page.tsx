@@ -92,6 +92,13 @@ export default function SignupPage() {
         <Button type="submit" size="lg" className="w-full" disabled={loading} aria-busy={loading}>
           {loading ? t.creating : t.create}
         </Button>
+        <p className="text-center text-xs text-muted-foreground">
+          {t.agreeA}{" "}
+          <Link href="/terms" className="underline underline-offset-2 hover:text-foreground">{t.termsLink}</Link>{" "}
+          {t.andWord}{" "}
+          <Link href="/privacy" className="underline underline-offset-2 hover:text-foreground">{t.privacyLink}</Link>
+          {t.agreeB === "." ? "." : ` ${t.agreeB}`}
+        </p>
       </form>
 
       <p className="mt-6 text-center text-sm text-muted-foreground">

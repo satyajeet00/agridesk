@@ -77,6 +77,8 @@ springdoc:
 
 agridesk:
   business-zone: Asia/Kolkata
+  # Founder operations (/api/admin/*), off unless ADMIN_TOKEN is 32+ characters.
+  admin-token: ${ADMIN_TOKEN:}
   rate-limit:
     login-failures: 10   # per IP and per email, per 15 min
     signups: 5           # per IP, per 15 min
