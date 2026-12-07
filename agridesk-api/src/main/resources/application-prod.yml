@@ -12,6 +12,12 @@ spring:
     hikari:
       maximum-pool-size: ${DB_POOL_SIZE:10}
       connection-timeout: 10000
+      # Let Neon scale to zero between bursts of use: hold no idle connections and close spare
+      # ones after 2 minutes. An open connection keeps the Neon compute (and its free-plan
+      # hours) running. The first query after a pause reconnects in under a second.
+      minimum-idle: 0
+      idle-timeout: 120000
+      max-lifetime: 600000
   h2:
     console:
       enabled: false
@@ -29,6 +35,12 @@ agridesk:
     allowed-origins: ${CORS_ORIGINS}
   # Founder operations (/api/admin/*). Off unless set to a random value of 32+ characters.
   admin-token: ${ADMIN_TOKEN:}
+
+# Render polls /actuator/health; a database check there would wake Neon on every poll.
+management:
+  health:
+    db:
+      enabled: false
 
 logging:
   level:
