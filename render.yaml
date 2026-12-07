@@ -6,12 +6,17 @@ services:
     runtime: docker
     rootDir: agridesk-api
     dockerfilePath: ./Dockerfile
-    plan: starter          # always on; the free plan sleeps and makes the first request of the day slow
+    # free while validating with dealers: sleeps after 15 min idle, first request then takes ~1 min.
+    # Switch to "starter" (always on) once shops pay.
+    plan: free
     region: singapore
     healthCheckPath: /actuator/health
     envVars:
       - key: SPRING_PROFILES_ACTIVE
         value: prod
+      # Fits the JVM in the free plan's 512 MB.
+      - key: JAVA_OPTS
+        value: "-XX:MaxRAMPercentage=60 -XX:+UseSerialGC -Xss512k -XX:TieredStopAtLevel=1 -XX:+ExitOnOutOfMemoryError"
       - key: JWT_SECRET
         generateValue: true
       # Founder operations (ops/admin.sh). Copy the generated value into ~/.beejaank-admin on your Mac.
@@ -26,7 +31,7 @@ services:
       - key: DATABASE_PASSWORD
         sync: false
       - key: DB_POOL_SIZE
-        value: "5"
+        value: "3"
       - key: CORS_ORIGINS
         sync: false   # e.g. https://beejaank.in,https://www.beejaank.in (comma-separated, no trailing slash)
       - key: RAZORPAY_KEY_ID
