@@ -1,0 +1,9 @@
+# Only the web app is deployed to Vercel; skip the rest of the repo on CLI uploads.
+agridesk-api/
+docs/
+replica/
+ops/
+**/node_modules
+**/.next
+agridesk-web/test-results
+agridesk-web/playwright-report

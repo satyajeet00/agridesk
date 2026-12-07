@@ -88,3 +88,4 @@ mvn-*.log
 
 # Python bytecode (docs/deep-validation.py)
 __pycache__/
+.vercel
