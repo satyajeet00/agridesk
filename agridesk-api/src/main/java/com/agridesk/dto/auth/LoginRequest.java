@@ -1,10 +1,11 @@
 package com.agridesk.dto.auth;
 
-import jakarta.validation.constraints.Email;
+import com.fasterxml.jackson.annotation.JsonAlias;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+/** {@code login} is a 10-digit mobile number, or an email for older accounts ("email" is accepted as the key too). */
 public record LoginRequest(
-        @Email @NotBlank @Size(max = 254) String email,
+        @JsonAlias("email") @NotBlank @Size(max = 254) String login,
         @NotBlank @Size(max = 72) String password
 ) {}

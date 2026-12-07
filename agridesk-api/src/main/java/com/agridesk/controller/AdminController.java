@@ -34,14 +34,14 @@ public class AdminController {
     public Map<String, Object> extendPlan(@RequestHeader(value = "X-Admin-Token", required = false) String token,
                                           @Valid @RequestBody ExtendPlanRequest req) {
         check(token);
-        return adminService.extendPlan(req.email(), req.days());
+        return adminService.extendPlan(req.login(), req.days());
     }
 
     @PostMapping("/reset-password")
     public Map<String, Object> resetPassword(@RequestHeader(value = "X-Admin-Token", required = false) String token,
                                              @Valid @RequestBody ResetPasswordRequest req) {
         check(token);
-        return adminService.resetPassword(req.email(), req.newPassword());
+        return adminService.resetPassword(req.login(), req.newPassword());
     }
 
     private void check(String token) {

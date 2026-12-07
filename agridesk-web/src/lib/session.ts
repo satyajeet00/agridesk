@@ -3,7 +3,8 @@
 export type Session = {
   token: string;
   userId: string;
-  email: string;
+  email: string | null;
+  phone?: string | null;
   name: string;
   role: string;
   dealerId: string;

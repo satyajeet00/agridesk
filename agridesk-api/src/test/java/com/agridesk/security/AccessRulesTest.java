@@ -2,6 +2,7 @@ package com.agridesk.security;
 
 import com.agridesk.repository.UserRepository;
 import com.agridesk.support.AbstractIntegrationTest;
+import com.agridesk.support.TestHelpers;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -40,7 +41,7 @@ class AccessRulesTest extends AbstractIntegrationTest {
                 .andExpect(status().isForbidden());
         mockMvc.perform(post("/api/settings/staff").header("Authorization", staff.bearer())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(helpers.toJson(Map.of("name", "X", "email", "x@test.com", "password", "password123"))))
+                        .content(helpers.toJson(Map.of("name", "X", "phone", TestHelpers.uniquePhone(), "email", "x@test.com", "password", "password123"))))
                 .andExpect(status().isForbidden());
         mockMvc.perform(delete("/api/bills/any").header("Authorization", staff.bearer()))
                 .andExpect(status().isForbidden());
@@ -126,12 +127,12 @@ class AccessRulesTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void signupWithoutEmailIs400Not500() throws Exception {
+    void signupWithoutPhoneIs400Not500() throws Exception {
         mockMvc.perform(post("/api/auth/signup").contentType(MediaType.APPLICATION_JSON)
                         .content(helpers.toJson(Map.of("shopName", "S", "ownerName", "O",
-                                "phone", "9876543210", "password", "secret1234"))))
+                                "email", "nophone@test.com", "password", "secret1234"))))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.fields.email").exists());
+                .andExpect(jsonPath("$.fields.phone").exists());
     }
 
     @Test

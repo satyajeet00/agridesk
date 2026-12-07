@@ -14,7 +14,7 @@ test.describe("Languages: Hindi, Marathi, English", () => {
     await page.getByRole("button", { name: "English" }).click();
     await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
 
-    await page.getByLabel("Email").fill(dealer.email);
+    await page.getByLabel("Mobile number").fill(dealer.phone);
     await page.getByLabel("Password", { exact: true }).fill("secret123");
     await page.getByRole("button", { name: "Log in" }).click();
 
@@ -43,9 +43,9 @@ test.describe("Languages: Hindi, Marathi, English", () => {
   test("server errors are shown in the chosen language", async ({ page }) => {
     await page.goto("/login");
     await page.getByRole("button", { name: "English" }).click();
-    await page.getByLabel("Email").fill(uniqueEmail("nobody"));
+    await page.getByLabel("Mobile number").fill("9000000001");
     await page.getByLabel("Password", { exact: true }).fill("wrongpass1");
     await page.getByRole("button", { name: "Log in" }).click();
-    await expect(page.getByText("Wrong email or password")).toBeVisible();
+    await expect(page.getByText("Wrong mobile number or password")).toBeVisible();
   });
 });

@@ -59,7 +59,7 @@ export default function UpgradePage() {
         name: "Beejaank",
         description: t.upgrade.checkoutDesc,
         order_id: order.orderId,
-        prefill: { email: session.email, name: session.name },
+        prefill: { email: session.email ?? undefined, contact: session.phone ?? undefined, name: session.name },
         theme: { color: "#15803d" },
         modal: { ondismiss: () => setBusy(false) },
         handler: async (r: RazorpayResponse) => {

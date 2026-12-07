@@ -8,10 +8,11 @@ public record StaffResponse(
         String id,
         String name,
         String email,
+        String phone,
         String role,
         Instant createdAt
 ) {
     public static StaffResponse from(User u) {
-        return new StaffResponse(u.getId(), u.getName(), u.getEmail(), u.getRole(), u.getCreatedAt());
+        return new StaffResponse(u.getId(), u.getName(), u.getEmail(), u.getPhone(), u.getRole(), u.getCreatedAt());
     }
 }

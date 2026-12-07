@@ -1,6 +1,7 @@
 package com.agridesk.controller;
 
 import com.agridesk.support.AbstractIntegrationTest;
+import com.agridesk.support.TestHelpers;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
@@ -60,7 +61,7 @@ class SettingsControllerTest extends AbstractIntegrationTest {
         var dealer = helpers.createDealer("Shop", "sadd");
         Map<String, Object> body = Map.of(
                 "name", "Staff1",
-                "email", "staff-" + System.nanoTime() + "@test.com",
+                "phone", TestHelpers.uniquePhone(), "email", "staff-" + System.nanoTime() + "@test.com",
                 "password", "secret1234");
 
         mockMvc.perform(post("/api/settings/staff")
@@ -77,7 +78,7 @@ class SettingsControllerTest extends AbstractIntegrationTest {
         var dealer = helpers.createDealer("Shop", "sdup");
         String email = "staff-" + System.nanoTime() + "@test.com";
         Map<String, Object> body = Map.of(
-                "name", "Staff1", "email", email, "password", "secret1234");
+                "name", "Staff1", "phone", TestHelpers.uniquePhone(), "email", email, "password", "secret1234");
 
         mockMvc.perform(post("/api/settings/staff")
                         .header("Authorization", dealer.bearer())
@@ -98,7 +99,7 @@ class SettingsControllerTest extends AbstractIntegrationTest {
         var dealer = helpers.createDealer("Shop", "srem");
         Map<String, Object> body = Map.of(
                 "name", "Staff1",
-                "email", "staff-" + System.nanoTime() + "@test.com",
+                "phone", TestHelpers.uniquePhone(), "email", "staff-" + System.nanoTime() + "@test.com",
                 "password", "secret1234");
 
         MvcResult res = mockMvc.perform(post("/api/settings/staff")
@@ -130,7 +131,7 @@ class SettingsControllerTest extends AbstractIntegrationTest {
 
         Map<String, Object> body = Map.of(
                 "name", "StaffA",
-                "email", "staffA-" + System.nanoTime() + "@test.com",
+                "phone", TestHelpers.uniquePhone(), "email", "staffA-" + System.nanoTime() + "@test.com",
                 "password", "secret1234");
         MvcResult res = mockMvc.perform(post("/api/settings/staff")
                         .header("Authorization", dealerA.bearer())
@@ -155,7 +156,7 @@ class SettingsControllerTest extends AbstractIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(helpers.toJson(Map.of(
                                 "name", "StaffA",
-                                "email", "staffAlst-" + System.nanoTime() + "@test.com",
+                                "phone", TestHelpers.uniquePhone(), "email", "staffAlst-" + System.nanoTime() + "@test.com",
                                 "password", "secret1234"))))
                 .andExpect(status().isOk());
 

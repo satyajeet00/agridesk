@@ -1,7 +1,8 @@
 package com.agridesk.dto.admin;
 
-import jakarta.validation.constraints.Email;
+import com.fasterxml.jackson.annotation.JsonAlias;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-public record ResetPasswordRequest(@NotBlank @Email String email, @NotBlank @Size(min = 8, max = 100) String newPassword) {}
+/** {@code login}: the user's mobile number or email. */
+public record ResetPasswordRequest(@JsonAlias("email") @NotBlank String login, @NotBlank @Size(min = 8, max = 100) String newPassword) {}

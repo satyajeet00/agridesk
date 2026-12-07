@@ -87,7 +87,8 @@ async function request<T>(
 export type AuthResponse = {
   token: string;
   userId: string;
-  email: string;
+  email: string | null;
+  phone: string | null;
   name: string;
   role: string;
   dealerId: string;
@@ -236,7 +237,8 @@ export type Dealer = {
 export type Staff = {
   id: string;
   name: string;
-  email: string;
+  email: string | null;
+  phone: string | null;
   role: string;
   createdAt: string;
 };
@@ -260,11 +262,12 @@ export const api = {
       shopName: string;
       ownerName: string;
       phone: string;
-      email: string;
+      email?: string;
       password: string;
       language?: string;
     }) => request<AuthResponse>("/api/auth/signup", { method: "POST", body, auth: false }),
-    login: (body: { email: string; password: string }) =>
+    /** login: the 10-digit mobile number (or an email, for older accounts). */
+    login: (body: { login: string; password: string }) =>
       request<AuthResponse>("/api/auth/login", { method: "POST", body, auth: false }),
     changePassword: (body: { currentPassword: string; newPassword: string }) =>
       request<{ success: boolean }>("/api/auth/password", { method: "PUT", body }),
@@ -332,7 +335,7 @@ export const api = {
       language?: string;
     }) => request<Dealer>("/api/settings/dealer", { method: "PUT", body }),
     listStaff: () => request<Staff[]>("/api/settings/staff"),
-    addStaff: (body: { name: string; email: string; password: string }) =>
+    addStaff: (body: { name: string; phone: string; email?: string; password: string }) =>
       request<Staff>("/api/settings/staff", { method: "POST", body }),
     removeStaff: (id: string) => request<void>(`/api/settings/staff/${id}`, { method: "DELETE" }),
   },

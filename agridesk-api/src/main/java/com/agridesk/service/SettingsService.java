@@ -52,12 +52,17 @@ public class SettingsService {
 
     @Transactional
     public StaffResponse addStaff(StaffRequest req) {
-        String email = AuthService.normalizeEmail(req.email());
-        if (userRepository.existsByEmail(email)) {
+        String email = AuthService.optionalEmail(req.email());
+        if (email != null && userRepository.existsByEmail(email)) {
             throw new ApiException(HttpStatus.CONFLICT, "email_already_exists");
+        }
+        String phone = Phones.normalize(req.phone());
+        if (userRepository.existsByPhone(phone)) {
+            throw new ApiException(HttpStatus.CONFLICT, "phone_already_exists");
         }
         User user = User.builder()
                 .name(req.name().trim())
+                .phone(phone)
                 .email(email)
                 .password(passwordEncoder.encode(req.password()))
                 .role("staff")

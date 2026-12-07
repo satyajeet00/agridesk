@@ -23,13 +23,13 @@ export default function LoginPage() {
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
-    const email = String(fd.get("email") ?? "").trim();
+    const login = String(fd.get("login") ?? "").trim();
     const password = String(fd.get("password") ?? "");
-    if (!email || !password) { setFormError(t.needBoth); return; }
+    if (!login || !password) { setFormError(t.needBoth); return; }
     setFormError("");
     setLoading(true);
     try {
-      const session = await api.auth.login({ email, password });
+      const session = await api.auth.login({ login, password });
       saveSession(session);
       // First login on this device: use the shop's language until someone switches.
       if (!hasStoredLang() && isLang(session.language)) setLang(session.language);
@@ -48,9 +48,10 @@ export default function LoginPage() {
 
       <form onSubmit={handleSubmit} className="mt-8 space-y-5" noValidate>
         <div className="space-y-2">
-          <Label htmlFor="email">{t.email}</Label>
-          <Input id="email" name="email" type="email" autoComplete="email" inputMode="email" placeholder="you@example.com"
-            aria-describedby="login-err" autoFocus />
+          <Label htmlFor="login">{t.mobile}</Label>
+          {/* type=tel brings up the number pad; older accounts can still type an email here on a computer. */}
+          <Input id="login" name="login" type="tel" inputMode="tel" autoComplete="username" placeholder="98765 43210"
+            maxLength={60} aria-describedby="login-err" autoFocus />
         </div>
         <div className="space-y-2">
           <Label htmlFor="password">{t.password}</Label>

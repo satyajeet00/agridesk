@@ -37,18 +37,20 @@ export default function SignupPage() {
     if (!body.shopName) local.shopName = t.errShop;
     if (!body.ownerName) local.ownerName = t.errOwner;
     if (!/^[6-9]\d{9}$/.test(body.phone.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, ""))) local.phone = all.errors.invalid_phone;
-    if (!/^\S+@\S+\.\S+$/.test(body.email)) local.email = t.errEmail;
+    if (body.email && !/^\S+@\S+\.\S+$/.test(body.email)) local.email = t.errEmail;
     if (body.password.length < 8) local.password = t.errPassword;
     setErrors(local);
     if (Object.keys(local).length) return;
 
     setLoading(true);
     try {
-      saveSession(await api.auth.signup(body));
+      saveSession(await api.auth.signup({ ...body, email: body.email || undefined }));
       router.replace("/dashboard");
     } catch (err) {
       const code = errorCode(err);
-      if (code === "email_already_exists") {
+      if (code === "phone_already_exists") {
+        setErrors({ phone: t.phoneTaken });
+      } else if (code === "email_already_exists") {
         setErrors({ email: t.emailTaken });
       } else if (code === "invalid_phone") {
         setErrors({ phone: errorMessage(err) });
@@ -83,9 +85,12 @@ export default function SignupPage() {
           <Input id="shopName" name="shopName" autoComplete="organization" maxLength={120} placeholder={t.shopPlaceholder} autoFocus {...aria("shopName")} />)}
         {field("ownerName", t.ownerName,
           <Input id="ownerName" name="ownerName" autoComplete="name" maxLength={120} placeholder={t.ownerPlaceholder} {...aria("ownerName")} />)}
-        {field("phone", t.phone,
-          <Input id="phone" name="phone" type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="98765 43210" {...aria("phone")} />)}
-        {field("email", t.email,
+        {field("phone", t.mobile,
+          <>
+            <Input id="phone" name="phone" type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="98765 43210" {...aria("phone")} />
+            <p className="text-xs text-muted-foreground">{t.mobileHint}</p>
+          </>)}
+        {field("email", t.emailOptional,
           <Input id="email" name="email" type="email" inputMode="email" autoComplete="email" placeholder="you@example.com" {...aria("email")} />)}
         {field("password", t.password,
           <PasswordInput id="password" name="password" autoComplete="new-password" placeholder={t.passwordMin} {...aria("password")} />)}

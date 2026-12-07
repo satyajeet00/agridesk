@@ -1,5 +1,7 @@
 package com.agridesk.security;
 
+import com.agridesk.support.TestHelpers;
+
 import com.agridesk.entity.Payment;
 import com.agridesk.repository.DealerRepository;
 import com.agridesk.repository.PaymentRepository;
@@ -53,7 +55,7 @@ class RateLimitAndWebhookTest extends AbstractIntegrationTest {
         for (int i = 0; i < 3; i++) {
             var res = mockMvc.perform(post("/api/auth/signup").with(r -> { r.setRemoteAddr("10.0.0.9"); return r; })
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content(helpers.toJson(Map.of("shopName", "S", "ownerName", "O", "phone", "9876543210",
+                    .content(helpers.toJson(Map.of("shopName", "S", "ownerName", "O", "phone", TestHelpers.uniquePhone(),
                             "email", "rl" + i + "-" + System.nanoTime() + "@test.com", "password", "secret1234"))));
             if (i < 2) res.andExpect(status().isOk());
             else res.andExpect(status().isTooManyRequests());

@@ -46,16 +46,39 @@ public class AuthService {
         return email == null ? null : email.trim().toLowerCase(Locale.ROOT);
     }
 
+    /** Blank stays null, so an optional email never collides with another "" in the unique index. */
+    static String optionalEmail(String email) {
+        String e = normalizeEmail(email);
+        return e == null || e.isEmpty() ? null : e;
+    }
+
+    /** The key a login is known by: "e:<email>" when it has an @, else "p:<10-digit mobile>" (null if not a valid mobile). */
+    static String loginKey(String login) {
+        if (login == null) return null;
+        if (login.contains("@")) return "e:" + normalizeEmail(login);
+        try { return "p:" + Phones.normalize(login); } catch (ApiException e) { return null; }
+    }
+
+    /** Finds a user by mobile number (the normal login) or by email (older accounts). */
+    public static java.util.Optional<User> findByLogin(UserRepository users, String login) {
+        String key = loginKey(login);
+        if (key == null) return java.util.Optional.empty();
+        return key.startsWith("e:") ? users.findByEmail(key.substring(2)) : users.findByPhone(key.substring(2));
+    }
+
     @Transactional
     public AuthResponse signup(SignupRequest req, String clientIp) {
         if (!rateLimiter.tryAcquireSignup(clientIp)) {
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "too_many_attempts");
         }
-        String email = normalizeEmail(req.email());
-        if (userRepository.existsByEmail(email)) {
+        String email = optionalEmail(req.email());
+        if (email != null && userRepository.existsByEmail(email)) {
             throw new ApiException(HttpStatus.CONFLICT, "email_already_exists");
         }
         String phone = Phones.normalize(req.phone());
+        if (userRepository.existsByPhone(phone)) {
+            throw new ApiException(HttpStatus.CONFLICT, "phone_already_exists");
+        }
 
         Dealer dealer = Dealer.builder()
                 .shopName(req.shopName().trim())
@@ -83,17 +106,18 @@ public class AuthService {
 
     @Transactional(readOnly = true)
     public AuthResponse login(LoginRequest req, String clientIp) {
-        String email = normalizeEmail(req.email());
-        if (rateLimiter.isBlocked(clientIp, email)) {
+        String key = loginKey(req.login());
+        String limitKey = key == null ? "x:" + req.login().trim() : key;
+        if (rateLimiter.isBlocked(clientIp, limitKey)) {
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "too_many_attempts");
         }
-        User user = userRepository.findByEmail(email).orElse(null);
+        User user = findByLogin(userRepository, req.login()).orElse(null);
         boolean ok = passwordEncoder.matches(req.password(), user == null ? dummyHash : user.getPassword());
         if (user == null || !ok) {
-            rateLimiter.recordFailure(clientIp, email);
+            rateLimiter.recordFailure(clientIp, limitKey);
             throw new ApiException(HttpStatus.UNAUTHORIZED, "invalid_credentials");
         }
-        rateLimiter.reset(email);
+        rateLimiter.reset(limitKey);
         return toResponse(user, user.getDealer());
     }
 
@@ -111,7 +135,7 @@ public class AuthService {
     private AuthResponse toResponse(User user, Dealer dealer) {
         String token = jwtUtil.generateToken(user.getId(), user.getEmail(), dealer.getId(), user.getRole());
         return new AuthResponse(
-                token, user.getId(), user.getEmail(), user.getName(), user.getRole(),
+                token, user.getId(), user.getEmail(), user.getPhone(), user.getName(), user.getRole(),
                 dealer.getId(), dealer.getShopName(), dealer.getLanguage()
         );
     }

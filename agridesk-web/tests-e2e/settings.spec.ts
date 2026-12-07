@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { apiCall, apiSignup, loginViaStorage, uniqueEmail } from "./helpers";
+import { apiCall, apiSignup, loginViaStorage, uniqueEmail, uniquePhone } from "./helpers";
 
 test.describe("Settings UI", () => {
   test("update dealer shop details and GSTIN", async ({ page }) => {
@@ -55,13 +55,15 @@ test.describe("Settings UI", () => {
 
     const staffEmail = `staff-${Date.now()}@test.com`;
     await dlg.locator('input[name="name"]').fill("Helper Hari");
+    const staffPhone = uniquePhone();
+    await dlg.locator('input[name="phone"]').fill(staffPhone);
     await dlg.locator('input[name="email"]').fill(staffEmail);
     await dlg.locator('input[name="password"]').fill("secret123");
     await dlg.getByRole("button", { name: /^जोड़ें$/ }).click();
 
     await expect(page.getByText("स्टाफ जोड़ दिया गया")).toBeVisible();
     await expect(page.getByText("Helper Hari")).toBeVisible();
-    await expect(page.getByText(staffEmail)).toBeVisible();
+    await expect(page.getByText(`${staffPhone} · ${staffEmail}`)).toBeVisible();
 
     // Now remove the staff member
     await page.getByLabel("हटाएं").click();
@@ -80,6 +82,7 @@ test.describe("Settings UI", () => {
     await page.getByRole("button", { name: /^स्टाफ जोड़ें$/ }).first().click();
     let dlg = page.getByRole("dialog");
     await dlg.locator('input[name="name"]').fill("First");
+    await dlg.locator('input[name="phone"]').fill(uniquePhone());
     await dlg.locator('input[name="email"]').fill(dupEmail);
     await dlg.locator('input[name="password"]').fill("secret123");
     await dlg.getByRole("button", { name: /^जोड़ें$/ }).click();
@@ -89,6 +92,7 @@ test.describe("Settings UI", () => {
     await page.getByRole("button", { name: /^स्टाफ जोड़ें$/ }).first().click();
     dlg = page.getByRole("dialog");
     await dlg.locator('input[name="name"]').fill("Second");
+    await dlg.locator('input[name="phone"]').fill(uniquePhone());
     await dlg.locator('input[name="email"]').fill(dupEmail);
     await dlg.locator('input[name="password"]').fill("secret123");
     await dlg.getByRole("button", { name: /^जोड़ें$/ }).click();

@@ -27,8 +27,8 @@ public class AdminService {
     private final PasswordEncoder passwordEncoder;
 
     @Transactional
-    public Map<String, Object> extendPlan(String email, int days) {
-        User user = user(email);
+    public Map<String, Object> extendPlan(String login, int days) {
+        User user = user(login);
         Dealer dealer = dealerRepository.findByIdForUpdate(user.getDealer().getId())
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "dealer_not_found"));
         Instant now = Instant.now();
@@ -41,15 +41,15 @@ public class AdminService {
     }
 
     @Transactional
-    public Map<String, Object> resetPassword(String email, String newPassword) {
-        User user = user(email);
+    public Map<String, Object> resetPassword(String login, String newPassword) {
+        User user = user(login);
         user.setPassword(passwordEncoder.encode(newPassword));
         log.info("admin: password reset user={}", user.getId());
-        return Map.of("email", user.getEmail(), "reset", true);
+        return Map.of("name", user.getName(), "reset", true);   // email may be null now
     }
 
-    private User user(String email) {
-        return userRepository.findByEmail(AuthService.normalizeEmail(email))
+    private User user(String login) {
+        return AuthService.findByLogin(userRepository, login)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "user_not_found"));
     }
 }

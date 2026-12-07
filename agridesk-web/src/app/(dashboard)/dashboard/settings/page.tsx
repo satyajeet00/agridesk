@@ -308,7 +308,7 @@ function StaffCard() {
                   </div>
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">{s.name}</p>
-                    <p className="truncate text-xs text-muted-foreground">{s.email}</p>
+                    <p className="truncate text-xs text-muted-foreground">{[s.phone, s.email].filter(Boolean).join(" · ")}</p>
                   </div>
                 </div>
                 <div className="flex shrink-0 items-center gap-1">
@@ -356,12 +356,14 @@ function StaffFormDialog({
     const fd = new FormData(e.currentTarget);
     const body = {
       name: String(fd.get("name") ?? "").trim(),
-      email: String(fd.get("email") ?? "").trim(),
+      phone: String(fd.get("phone") ?? "").trim(),
+      email: String(fd.get("email") ?? "").trim() || undefined,
       password: String(fd.get("password") ?? ""),
     };
     const local: Record<string, string> = {};
     if (!body.name) local.name = t.settings.nameRequired;
-    if (!/^\S+@\S+\.\S+$/.test(body.email)) local.email = t.settings.emailInvalid;
+    if (!/^[6-9]\d{9}$/.test(body.phone.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, ""))) local.phone = t.errors.invalid_phone;
+    if (body.email && !/^\S+@\S+\.\S+$/.test(body.email)) local.email = t.settings.emailInvalid;
     if (body.password.length < 8) local.password = t.settings.min8;
     setErrors(local);
     if (Object.keys(local).length) return;
@@ -374,7 +376,10 @@ function StaffFormDialog({
       await onSaved();
     } catch (err) {
       const fe = fieldErrors(err);
-      if (Object.keys(fe).length) setErrors(fe);
+      const code = errorCode(err);
+      if (code === "phone_already_exists" || code === "invalid_phone") setErrors({ phone: errorMessage(err) });
+      else if (code === "email_already_exists") setErrors({ email: errorMessage(err) });
+      else if (Object.keys(fe).length) setErrors(fe);
       else toast.error(errorMessage(err));
     } finally {
       setLoading(false);
@@ -390,6 +395,12 @@ function StaffFormDialog({
             <Label htmlFor="st-name">{t.settings.name}</Label>
             <Input id="st-name" name="name" maxLength={120} aria-invalid={!!errors.name} aria-describedby="st-name-err" autoFocus />
             <FieldError id="st-name-err" message={errors.name} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="st-phone">{t.settings.staffPhone}</Label>
+            <Input id="st-phone" name="phone" type="tel" inputMode="numeric" autoComplete="off" placeholder="98765 43210"
+              aria-invalid={!!errors.phone} aria-describedby="st-phone-err" />
+            <FieldError id="st-phone-err" message={errors.phone} />
           </div>
           <div className="space-y-2">
             <Label htmlFor="st-email">{t.settings.emailReq}</Label>

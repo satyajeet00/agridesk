@@ -22,13 +22,14 @@ public class User {
     @Column(nullable = false)
     private String name;
 
-    @Column(nullable = false, unique = true)
-    private String email;
+    @Column(unique = true)
+    private String email;   // optional; older accounts log in with it
 
     @Column(nullable = false)
     private String password;
 
-    private String phone;
+    @Column(unique = true)
+    private String phone;   // 10-digit mobile, the login id
 
     @Column(nullable = false)
     @Builder.Default

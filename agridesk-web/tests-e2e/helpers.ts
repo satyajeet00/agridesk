@@ -11,6 +11,11 @@ export interface SignupParams {
   language?: "hi" | "en" | "mr";
 }
 
+/** A random valid 10-digit mobile number: each login needs its own. */
+export function uniquePhone(): string {
+  return "9" + String(Math.floor(Math.random() * 1e9)).padStart(9, "0");
+}
+
 export function uniqueEmail(prefix = "ui"): string {
   return `${prefix}-${Date.now()}-${Math.floor(Math.random() * 1000)}@test.com`;
 }
@@ -26,7 +31,7 @@ export async function apiSignup(params: SignupParams) {
     data: {
       shopName: params.shopName ?? "UI Test Shop",
       ownerName: params.ownerName ?? "UI Tester",
-      phone: params.phone ?? "9999900000",
+      phone: params.phone ?? uniquePhone(),
       email: params.email,
       password: params.password ?? "secret123",
       language: params.language ?? "hi",
@@ -40,7 +45,8 @@ export async function apiSignup(params: SignupParams) {
   return body as {
     token: string;
     userId: string;
-    email: string;
+    email: string | null;
+    phone: string;
     name: string;
     role: string;
     dealerId: string;
@@ -66,6 +72,7 @@ export async function loginViaStorage(
         token: s.token,
         userId: s.userId,
         email: s.email,
+        phone: s.phone,
         name: s.name,
         role: s.role,
         dealerId: s.dealerId,
@@ -79,9 +86,10 @@ export async function loginViaStorage(
   await expect(page.getByRole("heading", { level: 1, name: /डैशबोर्ड|डॅशबोर्ड|Dashboard/ })).toBeVisible();
 }
 
-export async function loginViaUi(page: Page, email: string, password = "secret123") {
+/** Log in through the form with a mobile number (an email also works for older accounts). */
+export async function loginViaUi(page: Page, login: string, password = "secret123") {
   await page.goto("/login");
-  await page.getByPlaceholder("you@example.com").fill(email);
+  await page.getByLabel(/मोबाइल नंबर/).fill(login);
   await page.getByPlaceholder("अपना पासवर्ड डालें").fill(password);
   await page.getByRole("button", { name: /लॉग इन करें/ }).click();
   await page.waitForURL("**/dashboard");
